@@ -1,0 +1,125 @@
+accessibility: Private
+comment: Séquence interne Private destinée aux appels serveur-à-serveur depuis des séquences métier authentifiées (SequenceStep).
+↓IncludePdfEngine [steps.SimpleStep-1795542326463]: 
+  comment: Load shared PDF engine helpers
+  expression: include("js/pdf_engine.js");
+↓GeneratePdfCore [steps.SimpleStep-1795542326465]: 
+  comment: Internal Private PDF generator for server-to-server authenticated callers
+  expression: |
+    'var lpgPdf = C8O.pdfGenerator.generatePdf({
+      templateJson: typeof templateJson !== "undefined" ? templateJson : "",
+      bodyHtml: typeof bodyHtml !== "undefined" ? bodyHtml : "",
+      headerHtml: typeof headerHtml !== "undefined" ? headerHtml : "",
+      footerHtml: typeof footerHtml !== "undefined" ? footerHtml : "",
+      pageConfigJson: typeof pageConfigJson !== "undefined" ? pageConfigJson : "",
+      dataJson: typeof dataJson !== "undefined" ? dataJson : "{}",
+      fileName: typeof fileName !== "undefined" ? fileName : "document.pdf",
+      returnBase64: typeof returnBase64 !== "undefined" ? returnBase64 : "true",
+      outputPath: typeof outputPath !== "undefined" ? outputPath : ""
+    }, context);
+    lpgStatus = lpgPdf.status;
+    lpgFileName = lpgPdf.fileName;
+    lpgSizeBytes = lpgPdf.sizeBytes;
+    lpgPageCount = lpgPdf.pageCount;
+    lpgPdfBase64 = lpgPdf.pdfBase64;
+    lpgError = lpgPdf.error;'
+↓status [steps.JsonFieldStep-1795542326467]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: status
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgStatus
+↓fileName [steps.JsonFieldStep-1795542326469]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: fileName
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgFileName
+↓sizeBytes [steps.JsonFieldStep-1795542326471]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: sizeBytes
+  type: number
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgSizeBytes
+↓pageCount [steps.JsonFieldStep-1795542326473]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: pageCount
+  type: number
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgPageCount
+↓pdfBase64 [steps.JsonFieldStep-1795542326475]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: pdfBase64
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgPdfBase64
+↓error [steps.JsonFieldStep-1795542326477]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: error
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgError
+↓templateJson [variables.RequestableVariable-1795542326479]: 
+  comment: Objet templateModel JSON
+↓bodyHtml [variables.RequestableVariable-1795542326481]: 
+  comment: HTML du corps (optionnel)
+↓headerHtml [variables.RequestableVariable-1795542326483]: 
+  comment: HTML d'en-tête (optionnel)
+↓footerHtml [variables.RequestableVariable-1795542326485]: 
+  comment: HTML de pied de page (optionnel)
+↓pageConfigJson [variables.RequestableVariable-1795542326487]: 
+  comment: Configuration pageConfig JSON (optionnel)
+↓dataJson [variables.RequestableVariable-1795542326489]: 
+  comment: Données JSON de fusion
+↓fileName [variables.RequestableVariable-1795542326491]: 
+  comment: Nom du fichier PDF
+  value: document.pdf
+↓returnBase64 [variables.RequestableVariable-1795542326493]: 
+  comment: Retourner le PDF en Base64
+  value: true
+↓outputPath [variables.RequestableVariable-1795542326495]: 
+  comment: Chemin de sortie sécurisé optionnel

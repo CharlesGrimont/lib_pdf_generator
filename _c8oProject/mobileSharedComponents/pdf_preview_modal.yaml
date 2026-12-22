@@ -1,0 +1,673 @@
+comment: Modale plein écran de visualisation, impression et téléchargement d'un PDF Base64 (zéro dépendance npm, nettoyage automatique des Blob URLs).
+scriptContent: 
+  - xmlizable: 
+    - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+    - com.twinsoft.convertigo.beans.common.FormatedContent: 
+      →: |
+        '/*Begin_c8o_CompImport*/
+        import { SafeResourceUrl } from ''@angular/platform-browser'';
+        /*End_c8o_CompImport*/
+        /*Begin_c8o_CompDeclaration*/
+        	public blobUrl: string = '''';
+        	public safePdfUrl: SafeResourceUrl | null = null;
+        	public decodeError: string = '''';
+        	public iframeId: string = ''lpg-pdf-frame-'' + Math.random().toString(36).slice(2, 9);
+        	private lastRenderedBase64: string = '''';
+        	private keydownHandler: ((e: KeyboardEvent) => void) | null = null;
+        /*End_c8o_CompDeclaration*/
+        /*Begin_c8o_CompConstructor*/
+        /*End_c8o_CompConstructor*/
+        /*Begin_c8o_CompInitialization*/
+        	this.keydownHandler = (e: KeyboardEvent) => {
+        		if (e.key === ''Escape'' && this.isModalOpen()) {
+        			this.handleClose();
+        		}
+        	};
+        	if (typeof window !== ''undefined'') {
+        		window.addEventListener(''keydown'', this.keydownHandler);
+        	}
+        	this.syncPdfBlob();
+        /*End_c8o_CompInitialization*/
+        /*Begin_c8o_CompFinalization*/
+        	if (this.keydownHandler && typeof window !== ''undefined'') {
+        		window.removeEventListener(''keydown'', this.keydownHandler);
+        		this.keydownHandler = null;
+        	}
+        	this.revokeBlobUrl();
+        /*End_c8o_CompFinalization*/
+        /*Begin_c8o_CompChanges*/
+        	this.syncPdfBlob();
+        /*End_c8o_CompChanges*/
+        /*Begin_c8o_CompFunction*/
+        	public isModalOpen(): boolean {
+        		return this.isOpen === true || this.isOpen === ''true'';
+        	}
+        
+        	public displayFileName(): string {
+        		const raw = String(this.fileName || ''document.pdf'').trim();
+        		return raw || ''document.pdf'';
+        	}
+        
+        	public emptyMessage(): string {
+        		return this.decodeError || ''Aucun document PDF à afficher.'';
+        	}
+        
+        	public metaLabel(): string {
+        		const parts: string[] = [];
+        		const pages = Number(this.pageCount || 0);
+        		const bytes = Number(this.sizeBytes || 0);
+        		if (pages > 0) {
+        			parts.push(pages + (pages > 1 ? '' pages'' : '' page''));
+        		}
+        		if (bytes > 0) {
+        			if (bytes < 1024) {
+        				parts.push(bytes + '' o'');
+        			} else if (bytes < 1024 * 1024) {
+        				parts.push((bytes / 1024).toFixed(1) + '' Ko'');
+        			} else {
+        				parts.push((bytes / (1024 * 1024)).toFixed(2) + '' Mo'');
+        			}
+        		}
+        		return parts.join('' · '');
+        	}
+        
+        	public revokeBlobUrl(): void {
+        		if (this.blobUrl) {
+        			try {
+        				URL.revokeObjectURL(this.blobUrl);
+        			} catch (ignore) {}
+        			this.blobUrl = '''';
+        		}
+        		this.safePdfUrl = null;
+        		this.lastRenderedBase64 = '''';
+        	}
+        
+        	public syncPdfBlob(): void {
+        		if (!this.isModalOpen()) {
+        			this.revokeBlobUrl();
+        			this.decodeError = '''';
+        			return;
+        		}
+        		const raw = String(this.pdfBase64 || '''').trim();
+        		if (!raw) {
+        			this.revokeBlobUrl();
+        			this.decodeError = '''';
+        			return;
+        		}
+        		if (raw === this.lastRenderedBase64 && this.safePdfUrl) {
+        			return;
+        		}
+        		this.revokeBlobUrl();
+        		try {
+        			const cleanB64 = raw.replace(/^data:application\/pdf;base64,/i, '''').replace(/\s+/g, '''');
+        			const binary = atob(cleanB64);
+        			const len = binary.length;
+        			const bytes = new Uint8Array(len);
+        			for (let i = 0; i < len; i++) {
+        				bytes[i] = binary.charCodeAt(i);
+        			}
+        			const blob = new Blob([bytes], { type: ''application/pdf'' });
+        			this.blobUrl = URL.createObjectURL(blob);
+        			const sanitizer = this.injector.get(DomSanitizer);
+        			this.safePdfUrl = sanitizer.bypassSecurityTrustResourceUrl(this.blobUrl);
+        			this.lastRenderedBase64 = raw;
+        			this.decodeError = '''';
+        		} catch (e: any) {
+        			this.decodeError = ''Impossible de décoder le PDF Base64 : '' + (e && e.message ? e.message : String(e));
+        			this.revokeBlobUrl();
+        		}
+        	}
+        
+        	public downloadPdf(): void {
+        		if (!this.blobUrl || typeof document === ''undefined'') {
+        			return;
+        		}
+        		const link = document.createElement(''a'');
+        		link.href = this.blobUrl;
+        		link.download = this.displayFileName();
+        		document.body.appendChild(link);
+        		link.click();
+        		document.body.removeChild(link);
+        	}
+        
+        	public printPdf(): void {
+        		if (!this.blobUrl || typeof document === ''undefined'') {
+        			return;
+        		}
+        		try {
+        			const frame = document.getElementById(this.iframeId) as HTMLIFrameElement | null;
+        			if (frame && frame.contentWindow) {
+        				frame.contentWindow.focus();
+        				frame.contentWindow.print();
+        				return;
+        			}
+        		} catch (ignore) {}
+        		try {
+        			const win = window.open(this.blobUrl, ''_blank'');
+        			if (win) {
+        				win.focus();
+        				win.print();
+        			}
+        		} catch (ignore2) {}
+        	}
+        
+        	public handleClose(): void {
+        		this.revokeBlobUrl();
+        		this.isOpen = false;
+        		if (this.onClose && typeof this.onClose.emit === ''function'') {
+        			this.onClose.emit(false);
+        		}
+        		try { (this as any).ref && (this as any).ref.detectChanges(); } catch (ignore) {}
+        	}
+        /*End_c8o_CompFunction*/
+        '
+↓isOpen [ngx.components.UICompVariable-1795540361349]: 
+  comment: Affiche ou masque la modale PDF (boolean)
+  value: false
+↓pdfBase64 [ngx.components.UICompVariable-1795540361351]: 
+  comment: Contenu du PDF encodé en Base64 (retourné par generate_pdf)
+↓fileName [ngx.components.UICompVariable-1795540361353]: 
+  comment: Nom du fichier proposé au téléchargement
+  value: '''document.pdf'''
+↓pageCount [ngx.components.UICompVariable-1795540361355]: 
+  comment: Nombre de pages du PDF (optionnel, affiché dans l'en-tête)
+  value: 0
+↓sizeBytes [ngx.components.UICompVariable-1795540361357]: 
+  comment: Taille du PDF en octets (optionnel, affichée dans l'en-tête)
+  value: 0
+↓onClose [ngx.components.UICompEvent-1795540361359]: 
+  attrName: onClose
+  comment: Émis lorsque l'utilisateur ferme la modale PDF
+↓IfOpen [ngx.components.UIControlDirective-1795540361361]: 
+  directiveName: If
+  directiveSource: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+      - MobileSmartSourceType: script:this.isModalOpen()
+  ↓Backdrop [ngx.components.UIElement-1795540368055]: 
+    tagName: div
+    ↓BackdropClass [ngx.components.UIAttribute-1795540374749]: 
+      attrName: class
+      attrValue: 
+        - xmlizable: 
+          - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+          - MobileSmartSourceType: plain:lpg-modal-backdrop
+    ↓BackdropRole [ngx.components.UIAttribute-1795540374751]: 
+      attrName: role
+      attrValue: 
+        - xmlizable: 
+          - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+          - MobileSmartSourceType: plain:dialog
+    ↓BackdropAriaModal [ngx.components.UIAttribute-1795540374753]: 
+      attrName: aria-modal
+      attrValue: 
+        - xmlizable: 
+          - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+          - MobileSmartSourceType: plain:true
+    ↓OnBackdropClick [ngx.components.UIControlEvent-1795540374755]: 
+      ↓DoCloseBackdrop [ngx.components.UICustomAction-1795540377023]: 
+        actionValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+            - com.twinsoft.convertigo.beans.common.FormatedContent: 
+              →: |
+                page.handleClose();
+                resolve();
+    ↓ModalShell [ngx.components.UIElement-1795540377025]: 
+      tagName: div
+      ↓ShellClass [ngx.components.UIAttribute-1795540377027]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-modal-shell
+      ↓OnShellClick [ngx.components.UIControlEvent-1795540377029]: 
+        ↓StopProp [ngx.components.UICustomAction-1795540377031]: 
+          actionValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+              - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                →: |
+                  if (event && event.stopPropagation) { event.stopPropagation(); }
+                  resolve();
+      ↓ModalHeader [ngx.components.UIElement-1795540377033]: 
+        tagName: div
+        ↓HeaderClass [ngx.components.UIAttribute-1795540377035]: 
+          attrName: class
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:lpg-modal-header
+        ↓TitleGroup [ngx.components.UIElement-1795540377037]: 
+          tagName: div
+          ↓TitleGroupClass [ngx.components.UIAttribute-1795540377039]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-modal-title-group
+          ↓PdfBadge [ngx.components.UIElement-1795540377041]: 
+            tagName: span
+            ↓BadgeClass [ngx.components.UIAttribute-1795540377043]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-modal-badge
+            ↓BadgeText [ngx.components.UIText-1795540377045]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:PDF
+          ↓FileNameEl [ngx.components.UIElement-1795540377047]: 
+            tagName: span
+            ↓NameClass [ngx.components.UIAttribute-1795540377049]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-modal-filename
+            ↓NameText [ngx.components.UIText-1795540377051]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: script:this.displayFileName()
+          ↓IfMeta [ngx.components.UIControlDirective-1795540377053]: 
+            directiveName: If
+            directiveSource: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.metaLabel() !== ''
+            ↓MetaSpan [ngx.components.UIElement-1795540377055]: 
+              tagName: span
+              ↓MetaClass [ngx.components.UIAttribute-1795540377057]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-modal-meta
+              ↓MetaText [ngx.components.UIText-1795540377059]: 
+                textValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: script:this.metaLabel()
+        ↓ActionsGroup [ngx.components.UIElement-1795540377061]: 
+          tagName: div
+          ↓ActionsClass [ngx.components.UIAttribute-1795540377063]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-modal-actions
+          ↓BtnDownload [ngx.components.UIElement-1795540377065]: 
+            tagName: button
+            ↓BtnDlType [ngx.components.UIAttribute-1795540377067]: 
+              attrName: type
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:button
+            ↓BtnDlClass [ngx.components.UIAttribute-1795540377069]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-btn lpg-btn-primary
+            ↓BtnDlDis [ngx.components.UIAttribute-1795540377071]: 
+              attrName: '[disabled]'
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: script:!this.blobUrl
+            ↓OnDownloadClick [ngx.components.UIControlEvent-1795540377073]: 
+              ↓DoDownload [ngx.components.UICustomAction-1795540377075]: 
+                actionValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                    - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                      →: |
+                        page.downloadPdf();
+                        resolve();
+            ↓BtnDlText [ngx.components.UIText-1795540377077]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Télécharger le PDF
+          ↓BtnPrint [ngx.components.UIElement-1795540377079]: 
+            tagName: button
+            ↓BtnPrType [ngx.components.UIAttribute-1795540377081]: 
+              attrName: type
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:button
+            ↓BtnPrClass [ngx.components.UIAttribute-1795540377083]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-btn lpg-btn-secondary
+            ↓BtnPrDis [ngx.components.UIAttribute-1795540377085]: 
+              attrName: '[disabled]'
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: script:!this.blobUrl
+            ↓OnPrintClick [ngx.components.UIControlEvent-1795540377087]: 
+              ↓DoPrint [ngx.components.UICustomAction-1795540377089]: 
+                actionValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                    - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                      →: |
+                        page.printPdf();
+                        resolve();
+            ↓BtnPrText [ngx.components.UIText-1795540377091]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Imprimer
+          ↓BtnClose [ngx.components.UIElement-1795540377093]: 
+            tagName: button
+            ↓BtnClType [ngx.components.UIAttribute-1795540377095]: 
+              attrName: type
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:button
+            ↓BtnClClass [ngx.components.UIAttribute-1795540377097]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-btn lpg-btn-ghost
+            ↓OnCloseClick [ngx.components.UIControlEvent-1795540377099]: 
+              ↓DoCloseBtn [ngx.components.UICustomAction-1795540377101]: 
+                actionValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                    - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                      →: |
+                        page.handleClose();
+                        resolve();
+            ↓BtnClText [ngx.components.UIText-1795540377103]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Fermer
+      ↓ModalBody [ngx.components.UIElement-1795540377105]: 
+        tagName: div
+        ↓BodyClass [ngx.components.UIAttribute-1795540377107]: 
+          attrName: class
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:lpg-modal-body
+        ↓IfPdfReady [ngx.components.UIControlDirective-1795540377109]: 
+          directiveName: If
+          directiveSource: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: script:!!this.safePdfUrl && !this.decodeError
+          ↓PdfIframe [ngx.components.UIElement-1795540377111]: 
+            tagName: iframe
+            ↓IframeClass [ngx.components.UIAttribute-1795540377113]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-modal-iframe
+            ↓IframeId [ngx.components.UIAttribute-1795540377115]: 
+              attrName: '[id]'
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: script:this.iframeId
+            ↓IframeTitle [ngx.components.UIAttribute-1795540377117]: 
+              attrName: title
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Aperçu du document PDF généré
+            ↓IframeSrc [ngx.components.UIAttribute-1795540377119]: 
+              attrName: '[src]'
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: script:this.safePdfUrl
+        ↓IfPdfEmpty [ngx.components.UIControlDirective-1795540377121]: 
+          directiveName: If
+          directiveSource: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: script:!this.safePdfUrl || !!this.decodeError
+          ↓EmptyMsg [ngx.components.UIElement-1795540377123]: 
+            tagName: div
+            ↓ErrClass [ngx.components.UIAttribute-1795540377125]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-modal-empty
+            ↓ErrText [ngx.components.UIText-1795540377127]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: script:this.emptyMessage()
+↓Style [ngx.components.UIStyle-1795540377129]: 
+  comment: Scoped .lpg-modal-* styles aligned with lib_components_ui (Urssaf/ACOSS design system)
+  styleContent: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+      - com.twinsoft.convertigo.beans.common.FormatedContent: 
+        →: |
+          ':host {
+            --lpg-primary: #1A428A;
+            --lpg-primary-deep: #0F2B5B;
+            --lpg-primary-soft: #EFF4FF;
+            --lpg-primary-tint: #E6EFFD;
+            --lpg-secondary: #008088;
+            --lpg-secondary-hover: #00686F;
+            --lpg-danger: #D10310;
+            --lpg-border: #D1E3F8;
+            --lpg-font-sans: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --lpg-font-display: "Montserrat", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          }
+          @keyframes lpgModalFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+          }
+          @keyframes lpgModalPop {
+            from { opacity: 0; transform: translateY(10px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+          }
+          .lpg-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 99990;
+            background: rgba(15, 43, 91, 0.56);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            font-family: var(--lpg-font-sans);
+            animation: lpgModalFade 0.16s ease-out;
+          }
+          .lpg-modal-shell {
+            width: min(1180px, 96vw);
+            height: min(92vh, 960px);
+            background: #ffffff;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 64px rgba(15, 43, 91, 0.34), 0 4px 16px rgba(15, 43, 91, 0.14);
+            border: 1px solid var(--lpg-border);
+            animation: lpgModalPop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+          }
+          .lpg-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--lpg-border);
+            color: var(--lpg-primary);
+            flex-wrap: wrap;
+          }
+          .lpg-modal-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+          }
+          .lpg-modal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #FDF2F2;
+            color: var(--lpg-danger);
+            border: 1px solid #F0D0D0;
+            font-family: var(--lpg-font-display);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 5px 10px;
+            border-radius: 10px;
+          }
+          .lpg-modal-badge::before {
+            content: "";
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            background-color: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z''/%3E%3Cpolyline points=''14 2 14 8 20 8''/%3E%3Cline x1=''16'' y1=''13'' x2=''8'' y2=''13''/%3E%3Cline x1=''16'' y1=''17'' x2=''8'' y2=''17''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z''/%3E%3Cpolyline points=''14 2 14 8 20 8''/%3E%3Cline x1=''16'' y1=''13'' x2=''8'' y2=''13''/%3E%3Cline x1=''16'' y1=''17'' x2=''8'' y2=''17''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-modal-filename {
+            font-family: var(--lpg-font-display);
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--lpg-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 380px;
+          }
+          .lpg-modal-meta {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--lpg-primary);
+            background: var(--lpg-primary-tint);
+            border: 1px solid #C5D4EE;
+            padding: 4px 11px;
+            border-radius: 999px;
+            white-space: nowrap;
+          }
+          .lpg-modal-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+          }
+          .lpg-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 8px 15px;
+            font-family: var(--lpg-font-sans);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+          }
+          .lpg-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 66, 138, 0.22);
+          }
+          .lpg-btn:active:not(:disabled) {
+            transform: translateY(1px);
+          }
+          .lpg-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+          }
+          .lpg-btn::before {
+            content: "";
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            flex: 0 0 auto;
+            background-color: currentColor;
+          }
+          .lpg-btn-primary {
+            background: var(--lpg-secondary);
+            border-color: var(--lpg-secondary);
+            color: #ffffff;
+          }
+          .lpg-btn-primary::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4''/%3E%3Cpolyline points=''7 10 12 15 17 10''/%3E%3Cline x1=''12'' y1=''15'' x2=''12'' y2=''3''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4''/%3E%3Cpolyline points=''7 10 12 15 17 10''/%3E%3Cline x1=''12'' y1=''15'' x2=''12'' y2=''3''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-btn-primary:hover:not(:disabled) {
+            background: var(--lpg-secondary-hover);
+            border-color: var(--lpg-secondary-hover);
+          }
+          .lpg-btn-secondary {
+            background: #ffffff;
+            color: var(--lpg-primary);
+            border-color: var(--lpg-primary);
+          }
+          .lpg-btn-secondary::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpolyline points=''6 9 6 2 18 2 18 9''/%3E%3Cpath d=''M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2''/%3E%3Crect x=''6'' y=''14'' width=''12'' height=''8''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpolyline points=''6 9 6 2 18 2 18 9''/%3E%3Cpath d=''M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2''/%3E%3Crect x=''6'' y=''14'' width=''12'' height=''8''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-btn-secondary:hover:not(:disabled) {
+            background: var(--lpg-primary-soft);
+          }
+          .lpg-btn-ghost {
+            background: #ffffff;
+            color: var(--lpg-danger);
+            border-color: var(--lpg-danger);
+          }
+          .lpg-btn-ghost::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2.2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cline x1=''18'' y1=''6'' x2=''6'' y2=''18''/%3E%3Cline x1=''6'' y1=''6'' x2=''18'' y2=''18''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2.2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cline x1=''18'' y1=''6'' x2=''6'' y2=''18''/%3E%3Cline x1=''6'' y1=''6'' x2=''18'' y2=''18''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-btn-ghost:hover {
+            background: #FDF6F6;
+          }
+          .lpg-modal-body {
+            flex: 1;
+            min-height: 0;
+            background: #24324A;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+          }
+          .lpg-modal-iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #334155;
+          }
+          .lpg-modal-empty {
+            margin: auto;
+            background: #ffffff;
+            color: #5C2121;
+            border: 1px solid #F0D0D0;
+            border-left: 4px solid var(--lpg-danger);
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 18px 24px;
+            max-width: 520px;
+            box-shadow: 0 8px 24px rgba(15, 43, 91, 0.22);
+            text-align: left;
+          }'

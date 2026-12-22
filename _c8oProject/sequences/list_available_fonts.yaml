@@ -1,0 +1,23 @@
+accessibility: Hidden
+comment: Liste dynamiquement les polices TrueType embarquées dans lib_pdf_generator/fonts/
+↓IncludePdfEngine [steps.SimpleStep-1795539651018]: 
+  comment: Load shared PDF engine helpers
+  expression: include("js/pdf_engine.js");
+↓ScanFonts [steps.SimpleStep-1795539651022]: 
+  comment: Scan fonts/ directory for embedded TrueType fonts
+  expression: |
+    var lpgRes = C8O.pdfGenerator.listAvailableFonts(context);
+    lpgFonts = lpgRes.fonts;
+↓fonts [steps.JsonToXmlStep-1795539651025]: 
+  jsonObject: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgFonts
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: fonts

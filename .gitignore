@@ -22,3 +22,6 @@
 
 /build/
 .DS_Store
+
+# Temporary server-side PDF output
+_private/pdf-output/

@@ -1,0 +1,102 @@
+accessibility: Hidden
+comment: Valide les balises {cle}, accolades et structure HTML d'un modèle avant enregistrement
+↓IncludePdfEngine [steps.SimpleStep-1795539651034]: 
+  comment: Load shared PDF engine helpers
+  expression: include("js/pdf_engine.js");
+↓ValidateTemplate [steps.SimpleStep-1795539651036]: 
+  comment: Validate template tags, braces, and HTML safety
+  expression: |
+    'var lpgVal = C8O.pdfGenerator.validateTemplate({
+      templateJson: typeof templateJson !== "undefined" ? templateJson : "",
+      bodyHtml: typeof bodyHtml !== "undefined" ? bodyHtml : "",
+      headerHtml: typeof headerHtml !== "undefined" ? headerHtml : "",
+      footerHtml: typeof footerHtml !== "undefined" ? footerHtml : "",
+      allowedTagsJson: typeof allowedTagsJson !== "undefined" ? allowedTagsJson : ""
+    });
+    lpgValid = lpgVal.valid;
+    lpgUsedTags = lpgVal.usedTags;
+    lpgUnknownTags = lpgVal.unknownTags;
+    lpgUnclosedBraces = lpgVal.unclosedBraces;
+    lpgWarnings = lpgVal.warnings;'
+↓valid [steps.JsonFieldStep-1795539651038]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: valid
+  type: bool
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgValid
+↓usedTags [steps.JsonToXmlStep-1795539651040]: 
+  jsonObject: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgUsedTags
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: usedTags
+↓unknownTags [steps.JsonToXmlStep-1795539651042]: 
+  jsonObject: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgUnknownTags
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: unknownTags
+↓unclosedBraces [steps.JsonFieldStep-1795539651044]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: unclosedBraces
+  type: bool
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgUnclosedBraces
+↓warnings [steps.JsonToXmlStep-1795539651046]: 
+  jsonObject: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgWarnings
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: warnings
+↓bodyHtml [variables.RequestableVariable-1795539651048]: 
+  comment: HTML du corps du document
+  description: HTML du corps du document
+↓headerHtml [variables.RequestableVariable-1795539651050]: 
+  comment: HTML d'en-tête (optionnel)
+  description: HTML d'en-tête (optionnel)
+↓footerHtml [variables.RequestableVariable-1795539651052]: 
+  comment: HTML de pied de page (optionnel)
+  description: HTML de pied de page (optionnel)
+↓allowedTagsJson [variables.RequestableVariable-1795539651054]: 
+  comment: Liste JSON des balises autorisées (tableau de clés ou tagCatalog)
+  description: Liste JSON des balises autorisées (optionnel)
+↓templateJson [variables.RequestableVariable-1795539651056]: 
+  comment: Objet templateModel sérialisé en JSON (alternatif aux champs séparés)
+  description: Objet templateModel sérialisé en JSON (optionnel)

@@ -1,0 +1,1069 @@
+comment: Sous-composant SRP gérant le formulaire En-tête & Pied de page de pdf_template_editor.
+scriptContent: 
+  - xmlizable: 
+    - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+    - com.twinsoft.convertigo.beans.common.FormatedContent: 
+      →: |
+        '/*Begin_c8o_CompImport*/
+        /*End_c8o_CompImport*/
+        /*Begin_c8o_CompDeclaration*/
+        	public logoInputId: string = ''lpg-logo-file-'' + Math.random().toString(36).slice(2, 9);
+        /*End_c8o_CompDeclaration*/
+        /*Begin_c8o_CompConstructor*/
+        /*End_c8o_CompConstructor*/
+        /*Begin_c8o_CompInitialization*/
+        /*End_c8o_CompInitialization*/
+        /*Begin_c8o_CompFinalization*/
+        /*End_c8o_CompFinalization*/
+        /*Begin_c8o_CompChanges*/
+        /*End_c8o_CompChanges*/
+        /*Begin_c8o_CompFunction*/
+        	public cfg(): any {
+        		return this.pageConfig && typeof this.pageConfig === ''object'' ? this.pageConfig : {};
+        	}
+        
+        	public isReadOnly(): boolean {
+        		return this.readOnly === true || this.readOnly === ''true'';
+        	}
+        
+        	public hasLogo(): boolean {
+        		const uri = String(this.cfg().logoDataUri || '''').trim();
+        		return /^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml);base64,/i.test(uri);
+        	}
+        
+        	public logoSrc(): string {
+        		return this.hasLogo() ? String(this.cfg().logoDataUri || '''').trim() : '''';
+        	}
+        
+        	public emitPatch(scope: ''root'' | ''pageConfig'', field: string, value: any): void {
+        		if (this.onPatch && typeof this.onPatch.emit === ''function'') {
+        			this.onPatch.emit({ scope, field, value });
+        		}
+        	}
+        
+        	public emitBool(field: string, ev: any): void {
+        		this.emitPatch(''pageConfig'', field, !!(ev && ev.target && ev.target.checked));
+        	}
+        
+        	public emitCfgStr(field: string, ev: any): void {
+        		this.emitPatch(''pageConfig'', field, ev && ev.target ? String(ev.target.value) : '''');
+        	}
+        
+        	public emitRootStr(field: string, ev: any): void {
+        		this.emitPatch(''root'', field, ev && ev.target ? String(ev.target.value) : '''');
+        	}
+        
+        	public triggerLogoUpload(): void {
+        		if (this.isReadOnly() || typeof document === ''undefined'') return;
+        		const el = document.getElementById(this.logoInputId) as HTMLInputElement | null;
+        		if (el) el.click();
+        	}
+        
+        	public clearLogo(): void {
+        		if (this.isReadOnly()) return;
+        		this.emitPatch(''pageConfig'', ''logoDataUri'', '''');
+        		this.emitPatch(''pageConfig'', ''showLogo'', false);
+        	}
+        
+        	public onLogoFileSelected(ev: any): void {
+        		const files = ev && ev.target && ev.target.files ? ev.target.files : null;
+        		if (!files || !files.length) return;
+        		const reader = new FileReader();
+        		reader.onload = () => {
+        			const res = typeof reader.result === ''string'' ? reader.result : '''';
+        			if (/^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml);base64,/i.test(res)) {
+        				this.emitPatch(''pageConfig'', ''logoDataUri'', res);
+        				this.emitPatch(''pageConfig'', ''showLogo'', true);
+        			}
+        		};
+        		reader.readAsDataURL(files[0]);
+        	}
+        /*End_c8o_CompFunction*/'
+↓pageConfig [ngx.components.UICompVariable-1795542468422]: 
+  comment: Objet pageConfig courant
+  value: '{}'
+↓headerHtml [ngx.components.UICompVariable-1795542468424]: 
+  comment: HTML d'en-tête personnalisé (optionnel)
+↓footerHtml [ngx.components.UICompVariable-1795542468426]: 
+  comment: HTML de pied de page (balises dynamiques supportées)
+↓readOnly [ngx.components.UICompVariable-1795542468428]: 
+  comment: Désactive la saisie lorsque true
+  value: false
+↓onPatch [ngx.components.UICompEvent-1795542468430]: 
+  attrName: onPatch
+  comment: 'Émis à chaque modification : { scope: ''root''|''pageConfig'', field, value }'
+↓HfRoot [ngx.components.UIElement-1795542468432]: 
+  tagName: div
+  ↓SecCls [ngx.components.UIAttribute-1795542475162]: 
+    attrName: class
+    attrValue: 
+      - xmlizable: 
+        - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+        - MobileSmartSourceType: plain:lpg-form-section
+  ↓CardOptions [ngx.components.UIElement-1795543798886]: 
+    tagName: div
+    ↓C1CardCls [ngx.components.UIAttribute-1795543798888]: 
+      attrName: class
+      attrValue: 
+        - xmlizable: 
+          - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+          - MobileSmartSourceType: plain:lpg-form-card
+    ↓SecTitle [ngx.components.UIElement-1795543798890]: 
+      tagName: h4
+      ↓T1Cls [ngx.components.UIAttribute-1795543798892]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-card-title lpg-card-title--opts
+      ↓TitleTxt [ngx.components.UIText-1795543798894]: 
+        textValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:Options d'affichage en-tête & pied de page
+    ↓CheckGrid [ngx.components.UIElement-1795543798896]: 
+      tagName: div
+      ↓ChkGridCls [ngx.components.UIAttribute-1795543798898]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-check-grid
+      ↓LblShowLogo [ngx.components.UIElement-1795543798900]: 
+        tagName: label
+        ↓C1Cls [ngx.components.UIAttribute-1795543798902]: 
+          attrName: '[class]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: 'script:this.cfg().showLogo !== false ? ''lpg-switch-tile lpg-switch-tile--on'' : ''lpg-switch-tile'''
+        ↓InpShowLogo [ngx.components.UIElement-1795543798904]: 
+          selfClose: true
+          tagName: input
+          ↓C1Type [ngx.components.UIAttribute-1795543798906]: 
+            attrName: type
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:checkbox
+          ↓C1SwCls [ngx.components.UIAttribute-1795543798908]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-switch
+          ↓C1Chk [ngx.components.UIAttribute-1795543798910]: 
+            attrName: '[checked]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.cfg().showLogo !== false
+          ↓C1Dis [ngx.components.UIAttribute-1795543798912]: 
+            attrName: '[disabled]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.isReadOnly()
+          ↓OnC1 [ngx.components.UIControlEvent-1795543798914]: 
+            attrName: (change)
+            eventName: onChange
+            ↓DoC1 [ngx.components.UICustomAction-1795543801182]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.emitBool('showLogo', event);
+                      resolve();
+        ↓C1LblSpan [ngx.components.UIElement-1795543801184]: 
+          tagName: span
+          ↓C1Txt [ngx.components.UIText-1795543801186]: 
+            textValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:Afficher le logo institutionnel
+      ↓LblRepeatHdr [ngx.components.UIElement-1795543801188]: 
+        tagName: label
+        ↓C2Cls [ngx.components.UIAttribute-1795543801190]: 
+          attrName: '[class]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: 'script:this.cfg().repeatHeader !== false ? ''lpg-switch-tile lpg-switch-tile--on'' : ''lpg-switch-tile'''
+        ↓InpRepeatHdr [ngx.components.UIElement-1795543801192]: 
+          selfClose: true
+          tagName: input
+          ↓C2Type [ngx.components.UIAttribute-1795543801194]: 
+            attrName: type
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:checkbox
+          ↓C2SwCls [ngx.components.UIAttribute-1795543801196]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-switch
+          ↓C2Chk [ngx.components.UIAttribute-1795543801198]: 
+            attrName: '[checked]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.cfg().repeatHeader !== false
+          ↓C2Dis [ngx.components.UIAttribute-1795543801200]: 
+            attrName: '[disabled]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.isReadOnly()
+          ↓OnC2 [ngx.components.UIControlEvent-1795543801202]: 
+            attrName: (change)
+            eventName: onChange
+            ↓DoC2 [ngx.components.UICustomAction-1795543801204]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.emitBool('repeatHeader', event);
+                      resolve();
+        ↓C2LblSpan [ngx.components.UIElement-1795543801206]: 
+          tagName: span
+          ↓C2Txt [ngx.components.UIText-1795543801208]: 
+            textValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:Répéter l'en-tête sur chaque page
+      ↓LblAgentBox [ngx.components.UIElement-1795543801210]: 
+        tagName: label
+        ↓C3Cls [ngx.components.UIAttribute-1795543801212]: 
+          attrName: '[class]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: 'script:this.cfg().showAgentBox === true ? ''lpg-switch-tile lpg-switch-tile--on'' : ''lpg-switch-tile'''
+        ↓InpAgentBox [ngx.components.UIElement-1795543801214]: 
+          selfClose: true
+          tagName: input
+          ↓C3Type [ngx.components.UIAttribute-1795543801216]: 
+            attrName: type
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:checkbox
+          ↓C3SwCls [ngx.components.UIAttribute-1795543801218]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-switch
+          ↓C3Chk [ngx.components.UIAttribute-1795543801220]: 
+            attrName: '[checked]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.cfg().showAgentBox === true
+          ↓C3Dis [ngx.components.UIAttribute-1795543801222]: 
+            attrName: '[disabled]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.isReadOnly()
+          ↓OnC3 [ngx.components.UIControlEvent-1795543801224]: 
+            attrName: (change)
+            eventName: onChange
+            ↓DoC3 [ngx.components.UICustomAction-1795543801226]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.emitBool('showAgentBox', event);
+                      resolve();
+        ↓C3LblSpan [ngx.components.UIElement-1795543801228]: 
+          tagName: span
+          ↓C3Txt [ngx.components.UIText-1795543801230]: 
+            textValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:Encadré destinataire / référence
+      ↓LblPageNums [ngx.components.UIElement-1795543801232]: 
+        tagName: label
+        ↓C4Cls [ngx.components.UIAttribute-1795543801234]: 
+          attrName: '[class]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: 'script:this.cfg().showPageNumbers !== false ? ''lpg-switch-tile lpg-switch-tile--on'' : ''lpg-switch-tile'''
+        ↓InpPageNums [ngx.components.UIElement-1795543801236]: 
+          selfClose: true
+          tagName: input
+          ↓C4Type [ngx.components.UIAttribute-1795543801238]: 
+            attrName: type
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:checkbox
+          ↓C4SwCls [ngx.components.UIAttribute-1795543801240]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-switch
+          ↓C4Chk [ngx.components.UIAttribute-1795543801242]: 
+            attrName: '[checked]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.cfg().showPageNumbers !== false
+          ↓C4Dis [ngx.components.UIAttribute-1795543801244]: 
+            attrName: '[disabled]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.isReadOnly()
+          ↓OnC4 [ngx.components.UIControlEvent-1795543801246]: 
+            attrName: (change)
+            eventName: onChange
+            ↓DoC4 [ngx.components.UICustomAction-1795543801248]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.emitBool('showPageNumbers', event);
+                      resolve();
+        ↓C4LblSpan [ngx.components.UIElement-1795543801250]: 
+          tagName: span
+          ↓C4Txt [ngx.components.UIText-1795543801252]: 
+            textValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:Numérotation Page X / Y
+  ↓CardBrand [ngx.components.UIElement-1795543801254]: 
+    tagName: div
+    ↓C2CardCls [ngx.components.UIAttribute-1795543801256]: 
+      attrName: class
+      attrValue: 
+        - xmlizable: 
+          - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+          - MobileSmartSourceType: plain:lpg-form-card
+    ↓TitleBrand [ngx.components.UIElement-1795543801258]: 
+      tagName: h4
+      ↓T2Cls [ngx.components.UIAttribute-1795543801260]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-card-title lpg-card-title--brand
+      ↓T2Txt [ngx.components.UIText-1795543801262]: 
+        textValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:Identité de l'organisme & Logo vectoriel
+    ↓OrgGrid [ngx.components.UIElement-1795543801264]: 
+      tagName: div
+      ↓OrgGridCls [ngx.components.UIAttribute-1795543801266]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-form-grid-2
+      ↓FieldOrg1 [ngx.components.UIElement-1795543801268]: 
+        tagName: div
+        ↓O1Cls [ngx.components.UIAttribute-1795543801270]: 
+          attrName: class
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:lpg-form-field
+        ↓O1Lbl [ngx.components.UIElement-1795543801272]: 
+          tagName: label
+          ↓O1LblTxt [ngx.components.UIText-1795543801274]: 
+            textValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:Organisme (ligne 1)
+        ↓O1Inp [ngx.components.UIElement-1795543801276]: 
+          selfClose: true
+          tagName: input
+          ↓O1Type [ngx.components.UIAttribute-1795543801278]: 
+            attrName: type
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:text
+          ↓O1InpCls [ngx.components.UIAttribute-1795543801280]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-input
+          ↓O1Val [ngx.components.UIAttribute-1795543801282]: 
+            attrName: '[value]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.cfg().orgLine1 || ''
+          ↓O1Dis [ngx.components.UIAttribute-1795543801284]: 
+            attrName: '[disabled]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.isReadOnly()
+          ↓OnO1 [ngx.components.UIControlEvent-1795543801286]: 
+            attrName: (input)
+            eventName: onInput
+            ↓DoO1 [ngx.components.UICustomAction-1795543801288]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.emitCfgStr('orgLine1', event);
+                      resolve();
+      ↓FieldOrg2 [ngx.components.UIElement-1795543801290]: 
+        tagName: div
+        ↓O2Cls [ngx.components.UIAttribute-1795543801292]: 
+          attrName: class
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:lpg-form-field
+        ↓O2Lbl [ngx.components.UIElement-1795543801294]: 
+          tagName: label
+          ↓O2LblTxt [ngx.components.UIText-1795543801296]: 
+            textValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:Direction / Service (ligne 2)
+        ↓O2Inp [ngx.components.UIElement-1795543801298]: 
+          selfClose: true
+          tagName: input
+          ↓O2Type [ngx.components.UIAttribute-1795543801300]: 
+            attrName: type
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:text
+          ↓O2InpCls [ngx.components.UIAttribute-1795543801302]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-input
+          ↓O2Val [ngx.components.UIAttribute-1795543801304]: 
+            attrName: '[value]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.cfg().orgLine2 || ''
+          ↓O2Dis [ngx.components.UIAttribute-1795543801306]: 
+            attrName: '[disabled]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.isReadOnly()
+          ↓OnO2 [ngx.components.UIControlEvent-1795543801308]: 
+            attrName: (input)
+            eventName: onInput
+            ↓DoO2 [ngx.components.UICustomAction-1795543801310]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.emitCfgStr('orgLine2', event);
+                      resolve();
+    ↓FieldLogo [ngx.components.UIElement-1795543801312]: 
+      tagName: div
+      ↓LgCls [ngx.components.UIAttribute-1795543801314]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-form-field
+      ↓LgLbl [ngx.components.UIElement-1795543801316]: 
+        tagName: label
+        ↓LgLblTxt [ngx.components.UIText-1795543801318]: 
+          textValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:Logo embarqué (SVG vectoriel, PNG ou JPEG)
+      ↓LgInp [ngx.components.UIElement-1795543801320]: 
+        selfClose: true
+        tagName: input
+        ↓LgType [ngx.components.UIAttribute-1795543801322]: 
+          attrName: type
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:file
+        ↓LgId [ngx.components.UIAttribute-1795543801324]: 
+          attrName: '[id]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: script:this.logoInputId
+        ↓LgAcc [ngx.components.UIAttribute-1795543801326]: 
+          attrName: accept
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:image/svg+xml,image/png,image/jpeg,image/webp
+        ↓LgInpCls [ngx.components.UIAttribute-1795543801328]: 
+          attrName: class
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:lpg-file-hidden
+        ↓LgDis [ngx.components.UIAttribute-1795543801330]: 
+          attrName: '[disabled]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: script:this.isReadOnly()
+        ↓OnLg [ngx.components.UIControlEvent-1795543801332]: 
+          attrName: (change)
+          eventName: onChange
+          ↓DoLg [ngx.components.UICustomAction-1795543801334]: 
+            actionValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                  →: |
+                    page.onLogoFileSelected(event);
+                    resolve();
+      ↓LogoDropzone [ngx.components.UIElement-1795543801336]: 
+        tagName: div
+        ↓DropCls [ngx.components.UIAttribute-1795543801338]: 
+          attrName: '[class]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: 'script:this.isReadOnly() ? ''lpg-logo-dropzone lpg-logo-dropzone--ro'' : ''lpg-logo-dropzone'''
+        ↓IfHasLogo [ngx.components.UIControlDirective-1795543801340]: 
+          directiveName: If
+          directiveSource: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: script:this.hasLogo()
+          ↓LogoPreviewWrap [ngx.components.UIElement-1795543808082]: 
+            tagName: div
+            ↓PrevWrapCls [ngx.components.UIAttribute-1795543808084]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-logo-preview-wrap
+            ↓LogoPreviewImg [ngx.components.UIElement-1795543808086]: 
+              selfClose: true
+              tagName: img
+              ↓PrevImgCls [ngx.components.UIAttribute-1795543808088]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-logo-preview-img
+              ↓PrevImgSrc [ngx.components.UIAttribute-1795543808090]: 
+                attrName: '[src]'
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: script:this.logoSrc()
+              ↓PrevImgAlt [ngx.components.UIAttribute-1795543808092]: 
+                attrName: alt
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:Aperçu du logo
+        ↓DropActions [ngx.components.UIElement-1795543808094]: 
+          tagName: div
+          ↓DzActionsCls [ngx.components.UIAttribute-1795543808096]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-logo-dz-actions
+          ↓BtnPickLogo [ngx.components.UIElement-1795543808098]: 
+            tagName: button
+            ↓BtnUpType [ngx.components.UIAttribute-1795543808100]: 
+              attrName: type
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:button
+            ↓BtnUpCls [ngx.components.UIAttribute-1795543808102]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-dz-btn lpg-dz-btn--upload
+            ↓BtnUpDis [ngx.components.UIAttribute-1795543808104]: 
+              attrName: '[disabled]'
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: script:this.isReadOnly()
+            ↓OnPickLogo [ngx.components.UIControlEvent-1795543808106]: 
+              ↓DoPickLogo [ngx.components.UICustomAction-1795543808108]: 
+                actionValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                    - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                      →: |
+                        page.triggerLogoUpload();
+                        resolve();
+            ↓BtnUpTxt [ngx.components.UIText-1795543808110]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Sélectionner un logo
+          ↓IfCanClearLogo [ngx.components.UIControlDirective-1795543808112]: 
+            directiveName: If
+            directiveSource: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.hasLogo() && !this.isReadOnly()
+            ↓BtnClearLogo [ngx.components.UIElement-1795543808114]: 
+              tagName: button
+              ↓BtnClrType [ngx.components.UIAttribute-1795543808116]: 
+                attrName: type
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:button
+              ↓BtnClrCls [ngx.components.UIAttribute-1795543808118]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-dz-btn lpg-dz-btn--danger
+              ↓OnClrLogo [ngx.components.UIControlEvent-1795543808120]: 
+                ↓DoClrLogo [ngx.components.UICustomAction-1795543808122]: 
+                  actionValue: 
+                    - xmlizable: 
+                      - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                      - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                        →: |
+                          page.clearLogo();
+                          resolve();
+              ↓BtnClrTxt [ngx.components.UIText-1795543808124]: 
+                textValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:Retirer
+          ↓DzHint [ngx.components.UIElement-1795543808126]: 
+            tagName: span
+            ↓DzHintCls [ngx.components.UIAttribute-1795543808128]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-dz-hint
+            ↓DzHintTxt [ngx.components.UIText-1795543808130]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Converti en data URI locale (zéro appel externe)
+  ↓CardHtml [ngx.components.UIElement-1795543808132]: 
+    tagName: div
+    ↓C3CardCls [ngx.components.UIAttribute-1795543808134]: 
+      attrName: class
+      attrValue: 
+        - xmlizable: 
+          - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+          - MobileSmartSourceType: plain:lpg-form-card
+    ↓TitleHtml [ngx.components.UIElement-1795543808136]: 
+      tagName: h4
+      ↓T3Cls [ngx.components.UIAttribute-1795543808138]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-card-title lpg-card-title--code
+      ↓T3Txt [ngx.components.UIText-1795543808140]: 
+        textValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:HTML personnalisé (en-tête & pied de page)
+    ↓FieldHeaderHtml [ngx.components.UIElement-1795543808142]: 
+      tagName: div
+      ↓HhCls [ngx.components.UIAttribute-1795543808144]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-form-field
+      ↓HhLbl [ngx.components.UIElement-1795543808146]: 
+        tagName: label
+        ↓HhLblTxt [ngx.components.UIText-1795543808148]: 
+          textValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:En-tête HTML personnalisé (vide = en-tête institutionnel structuré)
+      ↓HhTa [ngx.components.UIElement-1795543808150]: 
+        tagName: textarea
+        ↓HhTaCls [ngx.components.UIAttribute-1795543808152]: 
+          attrName: class
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:lpg-textarea
+        ↓HhRows [ngx.components.UIAttribute-1795543808154]: 
+          attrName: rows
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:3
+        ↓HhPh [ngx.components.UIAttribute-1795543808156]: 
+          attrName: placeholder
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:Laisser vide pour utiliser le logo et les lignes d'organisme ci-dessus...
+        ↓HhVal [ngx.components.UIAttribute-1795543808158]: 
+          attrName: '[value]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: script:this.headerHtml || ''
+        ↓HhDis [ngx.components.UIAttribute-1795543808160]: 
+          attrName: '[disabled]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: script:this.isReadOnly()
+        ↓OnHh [ngx.components.UIControlEvent-1795543808162]: 
+          attrName: (input)
+          eventName: onInput
+          ↓DoHh [ngx.components.UICustomAction-1795543808164]: 
+            actionValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                  →: |
+                    page.emitRootStr('headerHtml', event);
+                    resolve();
+    ↓FieldFooterHtml [ngx.components.UIElement-1795543808166]: 
+      tagName: div
+      ↓FhCls [ngx.components.UIAttribute-1795543808168]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-form-field
+      ↓FhLbl [ngx.components.UIElement-1795543808170]: 
+        tagName: label
+        ↓FhLblTxt [ngx.components.UIText-1795543808172]: 
+          textValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:Pied de page HTML (balises dynamiques supportées)
+      ↓FhTa [ngx.components.UIElement-1795543808174]: 
+        tagName: textarea
+        ↓FhTaCls [ngx.components.UIAttribute-1795543808176]: 
+          attrName: class
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:lpg-textarea
+        ↓FhRows [ngx.components.UIAttribute-1795543808178]: 
+          attrName: rows
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:3
+        ↓FhVal [ngx.components.UIAttribute-1795543808180]: 
+          attrName: '[value]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: script:this.footerHtml || ''
+        ↓FhDis [ngx.components.UIAttribute-1795543808182]: 
+          attrName: '[disabled]'
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: script:this.isReadOnly()
+        ↓OnFh [ngx.components.UIControlEvent-1795543808184]: 
+          attrName: (input)
+          eventName: onInput
+          ↓DoFh [ngx.components.UICustomAction-1795543808186]: 
+            actionValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                  →: |
+                    page.emitRootStr('footerHtml', event);
+                    resolve();
+↓Style [ngx.components.UIStyle-1795542477620]: 
+  comment: Styles scopés ACOSS/Urssaf pour pdf_header_footer_form
+  styleContent: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+      - com.twinsoft.convertigo.beans.common.FormatedContent: 
+        →: |
+          ':host {
+            display: block;
+            --lpg-primary: #1A428A;
+            --lpg-primary-soft: #EFF4FF;
+            --lpg-primary-tint: #E6EFFD;
+            --lpg-border: #D1E3F8;
+            --lpg-danger: #D10310;
+            --lpg-font-sans: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          }
+          .lpg-form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-family: var(--lpg-font-sans);
+          }
+          .lpg-form-card {
+            background: #F4F7FB;
+            border: 1px solid var(--lpg-border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+          }
+          .lpg-card-title {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--lpg-primary);
+            padding-bottom: 8px;
+            border-bottom: 1px solid #E2ECF8;
+          }
+          .lpg-card-title::before {
+            content: "";
+            width: 15px;
+            height: 15px;
+            flex: 0 0 15px;
+            background-color: var(--lpg-primary);
+          }
+          .lpg-card-title--opts::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Crect x=''3'' y=''3'' width=''18'' height=''18'' rx=''2''/%3E%3Cline x1=''3'' y1=''8'' x2=''21'' y2=''8''/%3E%3Cline x1=''3'' y1=''16'' x2=''21'' y2=''16''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Crect x=''3'' y=''3'' width=''18'' height=''18'' rx=''2''/%3E%3Cline x1=''3'' y1=''8'' x2=''21'' y2=''8''/%3E%3Cline x1=''3'' y1=''16'' x2=''21'' y2=''16''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-card-title--brand::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Crect x=''3'' y=''3'' width=''18'' height=''18'' rx=''2''/%3E%3Ccircle cx=''8.5'' cy=''8.5'' r=''1.5''/%3E%3Cpolyline points=''21 15 16 10 5 21''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Crect x=''3'' y=''3'' width=''18'' height=''18'' rx=''2''/%3E%3Ccircle cx=''8.5'' cy=''8.5'' r=''1.5''/%3E%3Cpolyline points=''21 15 16 10 5 21''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-card-title--code::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpolyline points=''16 18 22 12 16 6''/%3E%3Cpolyline points=''8 6 2 12 8 18''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpolyline points=''16 18 22 12 16 6''/%3E%3Cpolyline points=''8 6 2 12 8 18''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-check-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+            gap: 8px;
+          }
+          .lpg-switch-tile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            background: #ffffff;
+            border: 1px solid var(--lpg-border);
+            border-radius: 12px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #3D4D6A;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.14s ease, background 0.14s ease;
+          }
+          .lpg-switch-tile:hover {
+            border-color: var(--lpg-primary);
+          }
+          .lpg-switch-tile--on {
+            background: var(--lpg-primary-soft);
+            border-color: #B8CEEF;
+            color: #0F2B5B;
+            font-weight: 600;
+          }
+          .lpg-switch {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 32px;
+            height: 18px;
+            border-radius: 999px;
+            background: #CBD5E1;
+            position: relative;
+            margin: 0;
+            flex: 0 0 32px;
+            cursor: pointer;
+            transition: background 0.16s ease;
+          }
+          .lpg-switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+            transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+          }
+          .lpg-switch:checked {
+            background: var(--lpg-primary);
+          }
+          .lpg-switch:checked::after {
+            transform: translateX(14px);
+          }
+          .lpg-switch:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+          }
+          .lpg-form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+          }
+          .lpg-form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+          }
+          .lpg-form-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #3D4D6A;
+          }
+          .lpg-input,
+          .lpg-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 12px;
+            border: 1px solid #C5D4EE;
+            border-radius: 12px;
+            font-family: var(--lpg-font-sans);
+            font-size: 13px;
+            background: #ffffff;
+            color: #212529;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+          }
+          .lpg-input {
+            height: 38px;
+          }
+          .lpg-textarea {
+            font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.45;
+            resize: vertical;
+          }
+          .lpg-input:focus,
+          .lpg-textarea:focus {
+            outline: none;
+            border-color: var(--lpg-primary);
+            box-shadow: 0 0 0 3px rgba(26, 66, 138, 0.15);
+          }
+          .lpg-input:disabled,
+          .lpg-textarea:disabled {
+            background: #EEF2F7;
+            color: #6C757D;
+            cursor: not-allowed;
+          }
+          .lpg-file-hidden {
+            display: none;
+          }
+          .lpg-logo-dropzone {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 2px dashed #B0BEC5;
+            border-radius: 12px;
+            background: #FAFBFC;
+            transition: border-color 0.15s ease, background 0.15s ease;
+          }
+          .lpg-logo-dropzone:hover:not(.lpg-logo-dropzone--ro) {
+            border-color: var(--lpg-primary);
+            background: var(--lpg-primary-soft);
+          }
+          .lpg-logo-preview-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 10px;
+            background: #ffffff;
+            border: 1px solid var(--lpg-border);
+            border-radius: 10px;
+            min-width: 96px;
+            max-width: 150px;
+            height: 44px;
+            box-sizing: border-box;
+          }
+          .lpg-logo-preview-img {
+            max-height: 32px;
+            max-width: 130px;
+            display: block;
+          }
+          .lpg-logo-dz-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            flex: 1 1 auto;
+          }
+          .lpg-dz-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 13px;
+            border-radius: 10px;
+            font-family: var(--lpg-font-sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.14s ease, border-color 0.14s ease;
+          }
+          .lpg-dz-btn::before {
+            content: "";
+            width: 14px;
+            height: 14px;
+            background-color: currentColor;
+          }
+          .lpg-dz-btn--upload {
+            background: #ffffff;
+            border: 1px solid var(--lpg-primary);
+            color: var(--lpg-primary);
+          }
+          .lpg-dz-btn--upload::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4''/%3E%3Cpolyline points=''17 8 12 3 7 8''/%3E%3Cline x1=''12'' y1=''3'' x2=''12'' y2=''15''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4''/%3E%3Cpolyline points=''17 8 12 3 7 8''/%3E%3Cline x1=''12'' y1=''3'' x2=''12'' y2=''15''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-dz-btn--upload:hover:not(:disabled) {
+            background: var(--lpg-primary-tint);
+          }
+          .lpg-dz-btn--danger {
+            background: #ffffff;
+            border: 1px solid var(--lpg-danger);
+            color: var(--lpg-danger);
+          }
+          .lpg-dz-btn--danger::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpolyline points=''3 6 5 6 21 6''/%3E%3Cpath d=''M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpolyline points=''3 6 5 6 21 6''/%3E%3Cpath d=''M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-dz-btn--danger:hover {
+            background: #FDF6F6;
+          }
+          .lpg-dz-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+          }
+          .lpg-dz-hint {
+            font-size: 11.5px;
+            color: #5A7AA8;
+          }'

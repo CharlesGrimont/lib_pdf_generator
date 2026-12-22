@@ -1,0 +1,141 @@
+accessibility: Hidden
+comment: Sanitise le HTML (JSoup), fusionne les balises {cle} et assemble un XHTML strict avec @page CSS
+↓IncludePdfEngine [steps.SimpleStep-1795539651059]: 
+  comment: Load shared PDF engine helpers
+  expression: include("js/pdf_engine.js");
+↓RenderHtml [steps.SimpleStep-1795539651061]: 
+  comment: Sanitize HTML, substitute tags, and assemble strict XHTML with @page CSS
+  expression: |
+    'var lpgRen = C8O.pdfGenerator.renderHtml({
+      templateJson: typeof templateJson !== "undefined" ? templateJson : "",
+      bodyHtml: typeof bodyHtml !== "undefined" ? bodyHtml : "",
+      headerHtml: typeof headerHtml !== "undefined" ? headerHtml : "",
+      footerHtml: typeof footerHtml !== "undefined" ? footerHtml : "",
+      pageConfigJson: typeof pageConfigJson !== "undefined" ? pageConfigJson : "",
+      dataJson: typeof dataJson !== "undefined" ? dataJson : "{}",
+      mode: typeof mode !== "undefined" ? mode : "data",
+      allowedTagsJson: typeof allowedTagsJson !== "undefined" ? allowedTagsJson : ""
+    }, false);
+    lpgStatus = lpgRen.status;
+    lpgXhtmlDocument = lpgRen.xhtmlDocument;
+    lpgBodyMerged = lpgRen.bodyMerged;
+    lpgHeaderMerged = lpgRen.headerMerged;
+    lpgFooterMerged = lpgRen.footerMerged;
+    lpgMissingKeys = lpgRen.missingKeys;
+    lpgUnknownTags = lpgRen.unknownTags;'
+↓status [steps.JsonFieldStep-1795539651063]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: status
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgStatus
+↓xhtmlDocument [steps.JsonFieldStep-1795539651065]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: xhtmlDocument
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgXhtmlDocument
+↓bodyMerged [steps.JsonFieldStep-1795539651067]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: bodyMerged
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgBodyMerged
+↓headerMerged [steps.JsonFieldStep-1795539651069]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: headerMerged
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgHeaderMerged
+↓footerMerged [steps.JsonFieldStep-1795539651071]: 
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: footerMerged
+  value: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgFooterMerged
+↓missingKeys [steps.JsonToXmlStep-1795539651073]: 
+  jsonObject: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgMissingKeys
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: missingKeys
+↓unknownTags [steps.JsonToXmlStep-1795539651075]: 
+  jsonObject: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: JS
+        - →→: lpgUnknownTags
+  key: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.steps.SmartType
+      - SmartType: 
+        - ↑mode: PLAIN
+        - →→: unknownTags
+↓templateJson [variables.RequestableVariable-1795539651077]: 
+  comment: Objet templateModel sérialisé en JSON
+  description: Objet templateModel sérialisé en JSON
+↓bodyHtml [variables.RequestableVariable-1795539651079]: 
+  comment: HTML du corps (si templateJson non fourni)
+  description: HTML du corps (optionnel)
+↓headerHtml [variables.RequestableVariable-1795539651081]: 
+  comment: HTML d'en-tête (optionnel)
+  description: HTML d'en-tête (optionnel)
+↓footerHtml [variables.RequestableVariable-1795539651083]: 
+  comment: HTML de pied de page (optionnel)
+  description: HTML de pied de page (optionnel)
+↓pageConfigJson [variables.RequestableVariable-1795539651085]: 
+  comment: Objet pageConfig sérialisé en JSON (optionnel)
+  description: Objet pageConfig sérialisé en JSON (optionnel)
+↓dataJson [variables.RequestableVariable-1795539651087]: 
+  comment: Données JSON de fusion des balises
+  description: Données JSON de fusion des balises
+↓mode [variables.RequestableVariable-1795539651089]: 
+  comment: 'Mode de rendu : data (défaut) ou tags'
+  description: 'Mode de rendu : data ou tags'
+  value: data
+↓allowedTagsJson [variables.RequestableVariable-1795539651091]: 
+  comment: Liste JSON des balises autorisées (optionnel)
+  description: Liste JSON des balises autorisées (optionnel)

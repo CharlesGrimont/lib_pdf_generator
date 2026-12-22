@@ -1,5 +1,6 @@
 beanData: '{"ionBean":"Menu"}'
 comment: Main navigation menu
+isEnabled: false
 tagName: ion-menu
 ↓Header [ngx.components.UIDynamicElement-1795536064842]: 
   beanData: '{"ionBean":"Header"}'

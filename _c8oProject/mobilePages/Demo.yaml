@@ -1,0 +1,1364 @@
+↑isRoot: true
+comment: Page de démonstration autonome et documentation vivante de lib_pdf_generator (éditeur split-screen, visionneuse autonome et snippet d'intégration).
+icon: document-text
+preloadPriority: high
+scriptContent: 
+  - xmlizable: 
+    - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+    - com.twinsoft.convertigo.beans.common.FormatedContent: 
+      →: |
+        '/*Begin_c8o_PageImport*/
+        /*End_c8o_PageImport*/
+        /*Begin_c8o_PageDeclaration*/
+        	public demoTab: ''editor'' | ''preview'' | ''snippet'' = ''editor'';
+        	public statusMessage: string = '''';
+        	public statusTone: ''success'' | ''info'' | ''warning'' = ''success'';
+        	public copiedRecently: boolean = false;
+        
+        	public demoEditorOptions: any = {
+        		lockLayout: false,
+        		lockHeaderFooter: false,
+        		allowPageBreak: true,
+        		allowSignatureBlock: true,
+        		showSaveButton: true,
+        		showRealPdfButton: true,
+        		readOnly: false,
+        		primaryColor: ''#1A428A'',
+        		pdfSequenceName: ''lib_pdf_generator.generate_pdf''
+        	};
+        
+        	public demoTagCatalog: any[] = [
+        		{ key: ''civilite_nom'', label: ''Civilité + Nom'', category: ''Agent'', description: ''Civilité et nom complet de l’agent'', example: ''Madame Marie DUPONT'' },
+        		{ key: ''matricule'', label: ''Matricule'', category: ''Agent'', description: ''Identifiant RH de l’agent'', example: ''AC75001234'' },
+        		{ key: ''direction'', label: ''Direction'', category: ''Agent'', description: ''Direction d’affectation'', example: ''DSI / Pôle Digital'' },
+        		{ key: ''accord_e'', label: ''Accord (e)'', category: ''Accords H/F'', description: ''Ajoute "e" au féminin, vide au masculin'', example: ''e'' },
+        		{ key: ''pronom_il_elle'', label: ''Pronom Il/Elle'', category: ''Accords H/F'', description: ''Pronom accordé selon la civilité'', example: ''Elle'' },
+        		{ key: ''reference'', label: ''Référence dossier'', category: ''Contrat'', description: ''Numéro de référence unique'', example: ''TAD-2026-042'' },
+        		{ key: ''date_effet'', label: ''Date d’effet'', category: ''Contrat'', description: ''Date d’entrée en vigueur'', example: ''1er décembre 2026'' },
+        		{ key: ''nb_jours'', label: ''Jours / semaine'', category: ''Contrat'', description: ''Nombre de jours télétravaillés'', example: ''2 jours'' },
+        		{ key: ''indemnite'', label: ''Indemnité mensuelle'', category: ''Contrat'', description: ''Montant forfaitaire en euros'', example: ''42,50 €'' },
+        		{ key: ''lieu'', label: ''Lieu de signature'', category: ''Contrat'', description: ''Ville de signature de l’avenant'', example: ''Montreuil'' }
+        	];
+        
+        	public demoSampleProfiles: any[] = [
+        		{
+        			id: ''femme'',
+        			label: ''Profil Femme — Marie DUPONT'',
+        			data: {
+        				civilite_nom: ''Madame Marie DUPONT'',
+        				matricule: ''AC75001234'',
+        				direction: ''DSI — Pôle Solutions Numériques'',
+        				accord_e: ''e'',
+        				pronom_il_elle: ''Elle'',
+        				reference: ''TAD-2026-042'',
+        				date_effet: ''1er décembre 2026'',
+        				nb_jours: ''2 jours'',
+        				indemnite: ''42,50 €'',
+        				lieu: ''Montreuil''
+        			}
+        		},
+        		{
+        			id: ''homme'',
+        			label: ''Profil Homme — Lucas MARTIN'',
+        			data: {
+        				civilite_nom: ''Monsieur Lucas MARTIN'',
+        				matricule: ''AC75008769'',
+        				direction: ''DRH — Développement Social'',
+        				accord_e: '''',
+        				pronom_il_elle: ''Il'',
+        				reference: ''TAD-2026-108'',
+        				date_effet: ''15 janvier 2027'',
+        				nb_jours: ''3 jours'',
+        				indemnite: ''63,75 €'',
+        				lieu: ''Montreuil''
+        			}
+        		}
+        	];
+        
+        	public demoTemplateModel: any = {
+        		bodyHtml:
+        			''<h1>AVENANT AU CONTRAT DE TRAVAIL — TÉLÉTRAVAIL RÉGULIER</h1>'' +
+        			''<p>Entre l’organisme employeur <strong>ACOSS – Urssaf Caisse nationale</strong> et <strong>{civilite_nom}</strong> (matricule {matricule}, affecté{accord_e} à la direction {direction}), ci-après désigné{accord_e} « le/la salarié{accord_e} », il a été convenu ce qui suit.</p>'' +
+        			''<h2>Article 1 — Objet de l’avenant</h2>'' +
+        			''<p>Le présent avenant définit les conditions de mise en œuvre du travail à distance à compter du <strong>{date_effet}</strong>, conformément à l’accord collectif en vigueur.</p>'' +
+        			''<h2>Article 2 — Organisation et fréquence</h2>'' +
+        			''<p>{pronom_il_elle} bénéficie d’un rythme de <strong>{nb_jours}</strong> de télétravail par semaine, planifiés en accord avec son responsable hiérarchique.</p>'' +
+        			''<h2>Article 3 — Plages de joignabilité</h2>'' +
+        			''<p>Durant les journées télétravaillées, le/la salarié{accord_e} demeure joignable pendant les plages fixes de 9h30 à 11h30 et de 14h00 à 16h00 dans le strict respect du droit à la déconnexion.</p>'' +
+        			''<h2>Article 4 — Équipement et sécurité informatique</h2>'' +
+        			''<p>L’organisme met à disposition un poste portable sécurisé et un accès VPN conforme à la politique de sécurité des systèmes d’information et au RGPD.</p>'' +
+        			''<h2>Article 5 — Indemnité forfaitaire</h2>'' +
+        			''<p>Une indemnité forfaitaire mensuelle de <strong>{indemnite}</strong> est versée au titre des frais engagés dans le cadre du télétravail.</p>'' +
+        			''<h2>Article 6 — Réversibilité & suivi</h2>'' +
+        			''<p>Chaque partie peut mettre fin au dispositif moyennant un délai de prévenance d’un mois notifié par écrit. Un point annuel dédié est réalisé lors de l’entretien professionnel.</p>'' +
+        			''<div class="pdf-page-break">&nbsp;</div>'' +
+        			''<h2>Article 7 — Dispositions finales</h2>'' +
+        			''<p>Toutes les autres clauses du contrat de travail initial demeurent inchangées et pleinement applicables. Fait en deux exemplaires originaux à {lieu}, le {date_effet}.</p>'' +
+        			''<div class="sig-block"><table><tr>'' +
+        			''<td><strong>Pour l’organisme employeur</strong><br/>La Direction des Ressources Humaines<br/><br/><br/><em>Signature et cachet</em></td>'' +
+        			''<td><strong>Le/la salarié{accord_e}</strong><br/>{civilite_nom}<br/><br/><br/><em>Lu et approuvé</em></td>'' +
+        			''</tr></table></div>'',
+        		headerHtml: '''',
+        		footerHtml: ''<span>ACOSS – Urssaf Caisse nationale — Réf. {reference}</span>'',
+        		pageConfig: {
+        			format: ''A4'',
+        			orientation: ''portrait'',
+        			marginTopMm: 16,
+        			marginBottomMm: 15,
+        			marginLeftMm: 18,
+        			marginRightMm: 18,
+        			fontFamily: ''Carlito'',
+        			fontSizePt: 9.5,
+        			lineHeight: 1.38,
+        			headingColor: ''#1A428A'',
+        			showLogo: true,
+        			logoDataUri: ''data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMzYiIHZpZXdCb3g9IjAgMCAxMjAgMzYiPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMzYiIHJ4PSI2IiBmaWxsPSIjMUE0MjhBIi8+PHRleHQgeD0iNjAiIHk9IjIzIiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iQ2FybGl0bywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlVSU1NBRjwvdGV4dD48L3N2Zz4='',
+        			orgLine1: ''ACOSS – Urssaf Caisse nationale'',
+        			orgLine2: ''Direction des Ressources Humaines (DRH / DRS)'',
+        			showAgentBox: true,
+        			repeatHeader: true,
+        			showPageNumbers: true
+        		}
+        	};
+        /*End_c8o_PageDeclaration*/
+        /*Begin_c8o_PageConstructor*/
+        /*End_c8o_PageConstructor*/
+        /*Begin_c8o_PageInitialization*/
+        /*End_c8o_PageInitialization*/
+        /*Begin_c8o_PageAfterViewInit*/
+        /*End_c8o_PageAfterViewInit*/
+        /*Begin_c8o_PageFinalization*/
+        /*End_c8o_PageFinalization*/
+        /*Begin_c8o_PageFunction*/
+        	public toggleOption(key: ''lockLayout'' | ''lockHeaderFooter'' | ''readOnly''): void {
+        		this.demoEditorOptions = {
+        			...this.demoEditorOptions,
+        			[key]: !this.demoEditorOptions[key]
+        		};
+        	}
+        
+        	public handleModelChange(nextModel: any): void {
+        		if (nextModel && typeof nextModel === ''object'') {
+        			this.demoTemplateModel = nextModel;
+        		}
+        	}
+        
+        	public handleSave(payload: any): void {
+        		const valid = payload && payload.validation ? payload.validation.valid : true;
+        		this.statusTone = valid ? ''success'' : ''warning'';
+        		this.statusMessage = valid
+        			? ''Modèle validé et prêt à persister ('' + new Date().toLocaleTimeString(''fr-FR'') + '')''
+        			: ''Enregistrement signalé avec alertes de balises'';
+        		setTimeout(() => { this.statusMessage = ''''; }, 4500);
+        	}
+        
+        	public handlePdfGenerated(res: any): void {
+        		if (res && res.status === ''ok'') {
+        			this.statusTone = ''success'';
+        			this.statusMessage = ''PDF vectoriel généré : '' + res.pageCount + '' page(s) · '' + Math.round((res.sizeBytes || 0) / 1024) + '' Ko'';
+        			setTimeout(() => { this.statusMessage = ''''; }, 5000);
+        		}
+        	}
+        
+        	public toastClass(): string {
+        		return ''lpg-demo-toast lpg-demo-toast--'' + this.statusTone;
+        	}
+        
+        	public copyLabel(): string {
+        		return this.copiedRecently ? ''Copié dans le presse-papiers'' : ''Copier le contrat JSON'';
+        	}
+        
+        	public copyBtnClass(): string {
+        		return this.copiedRecently ? ''lpg-demo-copy-btn lpg-demo-copy-btn--done'' : ''lpg-demo-copy-btn'';
+        	}
+        
+        	public integrationSnippet(): string {
+        		return JSON.stringify(
+        			{
+        				component: ''lib_pdf_generator.Application.NgxApp.pdf_template_editor'',
+        				inputs: {
+        					templateModel: this.demoTemplateModel,
+        					tagCatalog: this.demoTagCatalog,
+        					sampleProfiles: this.demoSampleProfiles,
+        					editorOptions: this.demoEditorOptions
+        				},
+        				backendSequence: ''lib_pdf_generator.generate_pdf''
+        			},
+        			null,
+        			2
+        		);
+        	}
+        
+        	public copySnippet(): void {
+        		try {
+        			if (typeof navigator !== ''undefined'' && navigator.clipboard) {
+        				navigator.clipboard.writeText(this.integrationSnippet());
+        				this.copiedRecently = true;
+        				setTimeout(() => { this.copiedRecently = false; }, 2200);
+        			}
+        		} catch (ignore) {}
+        	}
+        /*End_c8o_PageFunction*/'
+segment: demo
+title: Demo — lib_pdf_generator
+↓Content [ngx.components.UIDynamicElement-1795541549700]: 
+  beanData: '{"ionBean":"Content","Padding":"plain"}'
+  tagName: ion-content
+  ↓DemoRoot [ngx.components.UIElement-1795541556378]: 
+    tagName: div
+    ↓RootCls [ngx.components.UIAttribute-1795541563056]: 
+      attrName: class
+      attrValue: 
+        - xmlizable: 
+          - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+          - MobileSmartSourceType: plain:lpg-demo-page
+    ↓DemoHeader [ngx.components.UIElement-1795541563058]: 
+      tagName: header
+      ↓HdrCls [ngx.components.UIAttribute-1795541563060]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-demo-header
+      ↓BrandBox [ngx.components.UIElement-1795541563062]: 
+        tagName: div
+        ↓BrandCls [ngx.components.UIAttribute-1795541563064]: 
+          attrName: class
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:lpg-demo-brand
+        ↓BrandMark [ngx.components.UIElement-1795543568070]: 
+          tagName: div
+          ↓MarkCls [ngx.components.UIAttribute-1795543568072]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-brand-mark
+          ↓Layer1 [ngx.components.UIElement-1795543568074]: 
+            tagName: span
+            ↓S1Cls [ngx.components.UIAttribute-1795543568076]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-brand-layer lpg-brand-layer-1
+          ↓Layer2 [ngx.components.UIElement-1795543568078]: 
+            tagName: span
+            ↓S2Cls [ngx.components.UIAttribute-1795543568080]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-brand-layer lpg-brand-layer-2
+          ↓Layer3 [ngx.components.UIElement-1795543568082]: 
+            tagName: span
+            ↓S3Cls [ngx.components.UIAttribute-1795543568084]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-brand-layer lpg-brand-layer-3
+        ↓BrandTexts [ngx.components.UIElement-1795543568086]: 
+          tagName: div
+          ↓BrandTextCls [ngx.components.UIAttribute-1795543568088]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-brand-texts
+          ↓BrandTopRow [ngx.components.UIElement-1795543568090]: 
+            tagName: div
+            ↓TopRowCls [ngx.components.UIAttribute-1795543568092]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-brand-toprow
+            ↓BrandTitle [ngx.components.UIElement-1795543568094]: 
+              tagName: h1
+              ↓TitleCls [ngx.components.UIAttribute-1795543568096]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-demo-title
+              ↓TitleTxt [ngx.components.UIText-1795543568098]: 
+                textValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lib_pdf_generator
+            ↓BrandBadge [ngx.components.UIElement-1795543568100]: 
+              tagName: span
+              ↓BdgCls [ngx.components.UIAttribute-1795543568102]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-demo-badge
+              ↓BdgTxt [ngx.components.UIText-1795543568104]: 
+                textValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:v1.0.0
+          ↓BrandSubtitle [ngx.components.UIElement-1795543568106]: 
+            tagName: span
+            ↓SubCls [ngx.components.UIAttribute-1795543568108]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-demo-subtitle
+            ↓SubTxt [ngx.components.UIText-1795543568110]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Éditeur & Moteur PDF A4 vectoriel · OpenHTMLtoPDF
+      ↓DemoNav [ngx.components.UIElement-1795541563078]: 
+        tagName: div
+        ↓NavCls [ngx.components.UIAttribute-1795541563080]: 
+          attrName: class
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:lpg-demo-nav
+        ↓NavRole [ngx.components.UIAttribute-1795543568336]: 
+          attrName: role
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:tablist
+        ↓BtnTabEditor [ngx.components.UIElement-1795541563082]: 
+          tagName: button
+          ↓TabEdType [ngx.components.UIAttribute-1795541563084]: 
+            attrName: type
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:button
+          ↓TabEdCls [ngx.components.UIAttribute-1795541563086]: 
+            attrName: '[class]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: 'script:this.demoTab === ''editor'' ? ''lpg-demo-tab lpg-demo-tab--ed lpg-demo-tab-active'' : ''lpg-demo-tab lpg-demo-tab--ed'''
+          ↓OnTabEd [ngx.components.UIControlEvent-1795541563088]: 
+            ↓GoEd [ngx.components.UICustomAction-1795541565316]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.demoTab = 'editor';
+                      resolve();
+          ↓TabEdTxt [ngx.components.UIText-1795541565318]: 
+            textValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:Éditeur complet
+        ↓BtnTabPreview [ngx.components.UIElement-1795541565320]: 
+          tagName: button
+          ↓TabPvType [ngx.components.UIAttribute-1795541565322]: 
+            attrName: type
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:button
+          ↓TabPvCls [ngx.components.UIAttribute-1795541565324]: 
+            attrName: '[class]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: 'script:this.demoTab === ''preview'' ? ''lpg-demo-tab lpg-demo-tab--pv lpg-demo-tab-active'' : ''lpg-demo-tab lpg-demo-tab--pv'''
+          ↓OnTabPv [ngx.components.UIControlEvent-1795541565326]: 
+            ↓GoPv [ngx.components.UICustomAction-1795541565328]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.demoTab = 'preview';
+                      resolve();
+          ↓TabPvTxt [ngx.components.UIText-1795541565330]: 
+            textValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:Visionneuse autonome
+        ↓BtnTabSnippet [ngx.components.UIElement-1795541565332]: 
+          tagName: button
+          ↓TabSnType [ngx.components.UIAttribute-1795541565334]: 
+            attrName: type
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:button
+          ↓TabSnCls [ngx.components.UIAttribute-1795541565336]: 
+            attrName: '[class]'
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: 'script:this.demoTab === ''snippet'' ? ''lpg-demo-tab lpg-demo-tab--sn lpg-demo-tab-active'' : ''lpg-demo-tab lpg-demo-tab--sn'''
+          ↓OnTabSn [ngx.components.UIControlEvent-1795541565338]: 
+            ↓GoSn [ngx.components.UICustomAction-1795541565340]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.demoTab = 'snippet';
+                      resolve();
+          ↓TabSnTxt [ngx.components.UIText-1795541565342]: 
+            textValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:Intégration
+    ↓IfEditorOptsBar [ngx.components.UIControlDirective-1795541565344]: 
+      directiveName: If
+      directiveSource: 
+        - xmlizable: 
+          - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+          - MobileSmartSourceType: script:this.demoTab === 'editor'
+      ↓OptionsBar [ngx.components.UIElement-1795541572022]: 
+        tagName: div
+        ↓OptBarCls [ngx.components.UIAttribute-1795541572024]: 
+          attrName: class
+          attrValue: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: plain:lpg-demo-optbar
+        ↓DemoCrumbs [ngx.components.UIElement-1795543575038]: 
+          tagName: div
+          ↓CrumbsCls [ngx.components.UIAttribute-1795543575040]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-demo-crumbs
+          ↓CrumbHome [ngx.components.UIElement-1795543575042]: 
+            tagName: span
+            ↓HomeIcoCls [ngx.components.UIAttribute-1795543575044]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-demo-crumb-home
+          ↓CrumbSep1 [ngx.components.UIElement-1795543575046]: 
+            tagName: span
+            ↓Sep1Cls [ngx.components.UIAttribute-1795543575048]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-demo-crumb-sep
+            ↓Sep1Txt [ngx.components.UIText-1795543575050]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:/
+          ↓Crumb1 [ngx.components.UIElement-1795543575052]: 
+            tagName: span
+            ↓C1Cls [ngx.components.UIAttribute-1795543575054]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-demo-crumb
+            ↓C1Txt [ngx.components.UIText-1795543575056]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Bac à sable
+          ↓CrumbSep2 [ngx.components.UIElement-1795543575058]: 
+            tagName: span
+            ↓Sep2Cls [ngx.components.UIAttribute-1795543575060]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-demo-crumb-sep
+            ↓Sep2Txt [ngx.components.UIText-1795543575062]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:/
+          ↓Crumb2 [ngx.components.UIElement-1795543575064]: 
+            tagName: span
+            ↓C2Cls [ngx.components.UIAttribute-1795543575066]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-demo-crumb-pill
+            ↓C2Txt [ngx.components.UIText-1795543575068]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Avenant Télétravail
+        ↓DemoSwitches [ngx.components.UIElement-1795543575070]: 
+          tagName: div
+          ↓SwitchesCls [ngx.components.UIAttribute-1795543575072]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-demo-switches
+          ↓OptTitle [ngx.components.UIElement-1795543575074]: 
+            tagName: span
+            ↓OptTtlCls [ngx.components.UIAttribute-1795543575076]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-demo-opt-title
+            ↓OptTtlTxt [ngx.components.UIText-1795543575078]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Options :
+          ↓LblLockLay [ngx.components.UIElement-1795543575080]: 
+            tagName: label
+            ↓Opt1LblCls [ngx.components.UIAttribute-1795543575082]: 
+              attrName: '[class]'
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: 'script:this.demoEditorOptions.lockLayout ? ''lpg-demo-chk lpg-demo-chk--on'' : ''lpg-demo-chk'''
+            ↓ChkLockLay [ngx.components.UIElement-1795543575084]: 
+              selfClose: true
+              tagName: input
+              ↓Opt1Type [ngx.components.UIAttribute-1795543575086]: 
+                attrName: type
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:checkbox
+              ↓Opt1SwCls [ngx.components.UIAttribute-1795543575088]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-demo-switch
+              ↓Opt1Chk [ngx.components.UIAttribute-1795543575090]: 
+                attrName: '[checked]'
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: script:this.demoEditorOptions.lockLayout
+              ↓OnOpt1Chg [ngx.components.UIControlEvent-1795543575092]: 
+                attrName: (change)
+                eventName: onChange
+                ↓TogOpt1 [ngx.components.UICustomAction-1795543577320]: 
+                  actionValue: 
+                    - xmlizable: 
+                      - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                      - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                        →: |
+                          page.toggleOption('lockLayout');
+                          resolve();
+            ↓Opt1Txt [ngx.components.UIText-1795543577322]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Verrouiller mise en page
+          ↓LblLockHF [ngx.components.UIElement-1795543577324]: 
+            tagName: label
+            ↓Opt2LblCls [ngx.components.UIAttribute-1795543577326]: 
+              attrName: '[class]'
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: 'script:this.demoEditorOptions.lockHeaderFooter ? ''lpg-demo-chk lpg-demo-chk--on'' : ''lpg-demo-chk'''
+            ↓ChkLockHF [ngx.components.UIElement-1795543577328]: 
+              selfClose: true
+              tagName: input
+              ↓Opt2Type [ngx.components.UIAttribute-1795543577330]: 
+                attrName: type
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:checkbox
+              ↓Opt2SwCls [ngx.components.UIAttribute-1795543577332]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-demo-switch
+              ↓Opt2Chk [ngx.components.UIAttribute-1795543577334]: 
+                attrName: '[checked]'
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: script:this.demoEditorOptions.lockHeaderFooter
+              ↓OnOpt2Chg [ngx.components.UIControlEvent-1795543577336]: 
+                attrName: (change)
+                eventName: onChange
+                ↓TogOpt2 [ngx.components.UICustomAction-1795543577338]: 
+                  actionValue: 
+                    - xmlizable: 
+                      - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                      - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                        →: |
+                          page.toggleOption('lockHeaderFooter');
+                          resolve();
+            ↓Opt2Txt [ngx.components.UIText-1795543577340]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Verrouiller en-tête/pied
+          ↓LblRo [ngx.components.UIElement-1795543577342]: 
+            tagName: label
+            ↓Opt3LblCls [ngx.components.UIAttribute-1795543577344]: 
+              attrName: '[class]'
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: 'script:this.demoEditorOptions.readOnly ? ''lpg-demo-chk lpg-demo-chk--on'' : ''lpg-demo-chk'''
+            ↓ChkRo [ngx.components.UIElement-1795543577346]: 
+              selfClose: true
+              tagName: input
+              ↓Opt3Type [ngx.components.UIAttribute-1795543577348]: 
+                attrName: type
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:checkbox
+              ↓Opt3SwCls [ngx.components.UIAttribute-1795543577350]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-demo-switch
+              ↓Opt3Chk [ngx.components.UIAttribute-1795543577352]: 
+                attrName: '[checked]'
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: script:this.demoEditorOptions.readOnly
+              ↓OnOpt3Chg [ngx.components.UIControlEvent-1795543577354]: 
+                attrName: (change)
+                eventName: onChange
+                ↓TogOpt3 [ngx.components.UICustomAction-1795543577356]: 
+                  actionValue: 
+                    - xmlizable: 
+                      - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                      - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                        →: |
+                          page.toggleOption('readOnly');
+                          resolve();
+            ↓Opt3Txt [ngx.components.UIText-1795543577358]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:Lecture seule
+        ↓IfStatusMsg [ngx.components.UIControlDirective-1795541572080]: 
+          directiveName: If
+          directiveSource: 
+            - xmlizable: 
+              - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+              - MobileSmartSourceType: script:!!this.statusMessage
+          ↓ToastBadge [ngx.components.UIElement-1795541572082]: 
+            tagName: span
+            ↓ToastCls [ngx.components.UIAttribute-1795541572084]: 
+              attrName: '[class]'
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: script:this.toastClass()
+            ↓ToastTxt [ngx.components.UIText-1795541572086]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: script:this.statusMessage
+    ↓DemoMain [ngx.components.UIElement-1795541572088]: 
+      tagName: main
+      ↓MainCls [ngx.components.UIAttribute-1795541572090]: 
+        attrName: class
+        attrValue: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: plain:lpg-demo-main
+      ↓IfDemoEditor [ngx.components.UIControlDirective-1795541572092]: 
+        directiveName: If
+        directiveSource: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: script:this.demoTab === 'editor'
+        ↓DemoEditorInstance [ngx.components.UIUseShared-1795541572094]: 
+          sharedcomponent: lib_pdf_generator.Application.NgxApp.pdf_template_editor
+          ↓templateModel [ngx.components.UIUseVariable-1795541578844]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.demoTemplateModel
+          ↓tagCatalog [ngx.components.UIUseVariable-1795541578846]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.demoTagCatalog
+          ↓sampleProfiles [ngx.components.UIUseVariable-1795541578848]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.demoSampleProfiles
+          ↓editorOptions [ngx.components.UIUseVariable-1795541578850]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.demoEditorOptions
+          ↓fileName [ngx.components.UIUseVariable-1795541578852]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:avenant_teletravail_demo.pdf
+          ↓EvModelChange [ngx.components.UIControlEvent-1795541578854]: 
+            attrName: (onModelChange)
+            eventName: onModelChange
+            ↓OnEdModelChange [ngx.components.UICustomAction-1795541578856]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.handleModelChange(event);
+                      resolve();
+          ↓EvSave [ngx.components.UIControlEvent-1795541578858]: 
+            attrName: (onSave)
+            eventName: onSave
+            ↓OnEdSave [ngx.components.UICustomAction-1795541578860]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.handleSave(event);
+                      resolve();
+          ↓EvPdfGen [ngx.components.UIControlEvent-1795541578862]: 
+            attrName: (onPdfGenerated)
+            eventName: onPdfGenerated
+            ↓OnEdPdfGen [ngx.components.UICustomAction-1795541578864]: 
+              actionValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                  - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                    →: |
+                      page.handlePdfGenerated(event);
+                      resolve();
+      ↓IfDemoPreview [ngx.components.UIControlDirective-1795541578866]: 
+        directiveName: If
+        directiveSource: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: script:this.demoTab === 'preview'
+        ↓DemoStandalonePreview [ngx.components.UIUseShared-1795541578868]: 
+          sharedcomponent: lib_pdf_generator.Application.NgxApp.pdf_a4_preview
+          ↓templateModel [ngx.components.UIUseVariable-1795541578870]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.demoTemplateModel
+          ↓sampleProfiles [ngx.components.UIUseVariable-1795541578872]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.demoSampleProfiles
+          ↓tagCatalog [ngx.components.UIUseVariable-1795541578874]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:this.demoTagCatalog
+          ↓showToolbar [ngx.components.UIUseVariable-1795541578876]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:true
+          ↓showRealPdfButton [ngx.components.UIUseVariable-1795541578878]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: script:true
+          ↓fileName [ngx.components.UIUseVariable-1795541578880]: 
+            varValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:avenant_apercu_autonome.pdf
+      ↓IfDemoSnippet [ngx.components.UIControlDirective-1795541578882]: 
+        directiveName: If
+        directiveSource: 
+          - xmlizable: 
+            - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+            - MobileSmartSourceType: script:this.demoTab === 'snippet'
+        ↓SnippetCard [ngx.components.UIElement-1795541578884]: 
+          tagName: div
+          ↓SnCardCls [ngx.components.UIAttribute-1795541578886]: 
+            attrName: class
+            attrValue: 
+              - xmlizable: 
+                - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                - MobileSmartSourceType: plain:lpg-snippet-card
+          ↓SnHeader [ngx.components.UIElement-1795541578888]: 
+            tagName: div
+            ↓SnHdrCls [ngx.components.UIAttribute-1795541578890]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-snippet-hdr
+            ↓SnTitleGrp [ngx.components.UIElement-1795543584508]: 
+              tagName: div
+              ↓SnTitleGrpCls [ngx.components.UIAttribute-1795543584510]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-snippet-title-grp
+              ↓SnH2 [ngx.components.UIElement-1795543584512]: 
+                tagName: h2
+                ↓SnH2Txt [ngx.components.UIText-1795543584514]: 
+                  textValue: 
+                    - xmlizable: 
+                      - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                      - MobileSmartSourceType: plain:Contrat d'intégration JSON (drag & drop Convertigo)
+              ↓SnSub [ngx.components.UIElement-1795543584516]: 
+                tagName: p
+                ↓SnSubCls [ngx.components.UIAttribute-1795543584518]: 
+                  attrName: class
+                  attrValue: 
+                    - xmlizable: 
+                      - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                      - MobileSmartSourceType: plain:lpg-snippet-sub
+                ↓SnSubTxt [ngx.components.UIText-1795543584520]: 
+                  textValue: 
+                    - xmlizable: 
+                      - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                      - MobileSmartSourceType: plain:Importez lib_pdf_generator via ProjectSchemaReference puis passez ce contrat standardisé aux composants NGX ou aux séquences BE.
+            ↓BtnCopySnippet [ngx.components.UIElement-1795541578896]: 
+              tagName: button
+              ↓CopyBtnType [ngx.components.UIAttribute-1795541578898]: 
+                attrName: type
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:button
+              ↓CopyBtnCls [ngx.components.UIAttribute-1795541578900]: 
+                attrName: '[class]'
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: script:this.copyBtnClass()
+              ↓OnCopyClick [ngx.components.UIControlEvent-1795541578902]: 
+                ↓DoCopySnippet [ngx.components.UICustomAction-1795541578904]: 
+                  actionValue: 
+                    - xmlizable: 
+                      - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+                      - com.twinsoft.convertigo.beans.common.FormatedContent: 
+                        →: |
+                          page.copySnippet();
+                          resolve();
+              ↓CopyBtnTxt [ngx.components.UIText-1795541578906]: 
+                textValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: script:this.copyLabel()
+          ↓SnKpis [ngx.components.UIElement-1795543584634]: 
+            tagName: div
+            ↓KpisCls [ngx.components.UIAttribute-1795543584636]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-snippet-kpis
+            ↓Kpi1 [ngx.components.UIElement-1795543584638]: 
+              tagName: span
+              ↓K1Cls [ngx.components.UIAttribute-1795543584640]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-kpi-chip
+              ↓K1Txt [ngx.components.UIText-1795543584642]: 
+                textValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:100 % Java · Zéro LibreOffice
+            ↓Kpi2 [ngx.components.UIElement-1795543584644]: 
+              tagName: span
+              ↓K2Cls [ngx.components.UIAttribute-1795543584646]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-kpi-chip
+              ↓K2Txt [ngx.components.UIText-1795543584648]: 
+                textValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:Polices TTF embarquées (Carlito & Liberation)
+            ↓Kpi3 [ngx.components.UIElement-1795543584650]: 
+              tagName: span
+              ↓K3Cls [ngx.components.UIAttribute-1795543584652]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-kpi-chip
+              ↓K3Txt [ngx.components.UIText-1795543584654]: 
+                textValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:Sanitisation JSoup & Blocage SSRF
+            ↓Kpi4 [ngx.components.UIElement-1795543584656]: 
+              tagName: span
+              ↓K4Cls [ngx.components.UIAttribute-1795543584658]: 
+                attrName: class
+                attrValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:lpg-kpi-chip
+              ↓K4Txt [ngx.components.UIText-1795543584660]: 
+                textValue: 
+                  - xmlizable: 
+                    - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                    - MobileSmartSourceType: plain:SVG vectoriel JSVG · Air-gapped ready
+          ↓SnCodeBlock [ngx.components.UIElement-1795541578908]: 
+            tagName: pre
+            ↓SnPreCls [ngx.components.UIAttribute-1795541578910]: 
+              attrName: class
+              attrValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: plain:lpg-snippet-pre
+            ↓SnPreTxt [ngx.components.UIText-1795541578912]: 
+              textValue: 
+                - xmlizable: 
+                  - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
+                  - MobileSmartSourceType: script:this.integrationSnippet()
+↓Style [ngx.components.UIStyle-1795541578914]: 
+  comment: Styles scopés de la page Demo alignés sur le design system lib_components_ui (Urssaf/ACOSS)
+  styleContent: 
+    - xmlizable: 
+      - ↑classname: com.twinsoft.convertigo.beans.common.FormatedContent
+      - com.twinsoft.convertigo.beans.common.FormatedContent: 
+        →: |
+          ':host {
+            --lpg-primary: #1A428A;
+            --lpg-primary-deep: #0F2B5B;
+            --lpg-primary-brand: #00087B;
+            --lpg-primary-accent: #006FB7;
+            --lpg-primary-soft: #EFF4FF;
+            --lpg-primary-tint: #E6EFFD;
+            --lpg-primary-badge: #C5D8F0;
+            --lpg-secondary: #008088;
+            --lpg-success: #006B07;
+            --lpg-border: #D1E3F8;
+            --lpg-font-sans: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --lpg-font-display: "Montserrat", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          }
+          .lpg-demo-page {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 100vh;
+            background: var(--lpg-primary-soft);
+            font-family: var(--lpg-font-sans);
+            color: #212529;
+          }
+          .lpg-demo-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            padding: 12px 24px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--lpg-border);
+            box-shadow: 0 2px 10px rgba(26, 66, 138, 0.06);
+            position: relative;
+            z-index: 10;
+          }
+          .lpg-demo-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+          }
+          .lpg-brand-mark {
+            position: relative;
+            width: 36px;
+            height: 40px;
+            background: var(--lpg-primary-brand);
+            border-radius: 8px;
+            flex: 0 0 36px;
+            box-shadow: 0 2px 6px rgba(0, 8, 123, 0.22);
+          }
+          .lpg-brand-layer {
+            position: absolute;
+            left: 7px;
+            width: 22px;
+            height: 14px;
+            border-radius: 2px;
+          }
+          .lpg-brand-layer-1 { top: 8px; background: rgba(232, 236, 244, 0.92); }
+          .lpg-brand-layer-2 { top: 13px; background: rgba(184, 205, 236, 0.92); }
+          .lpg-brand-layer-3 { top: 18px; background: rgba(0, 113, 206, 0.94); }
+          .lpg-brand-texts {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+          }
+          .lpg-brand-toprow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+          }
+          .lpg-demo-title {
+            margin: 0;
+            font-family: var(--lpg-font-display);
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--lpg-primary-brand);
+            letter-spacing: -0.01em;
+          }
+          .lpg-demo-badge {
+            background: var(--lpg-primary-tint);
+            color: var(--lpg-primary);
+            border: 1px solid #C5D4EE;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+          }
+          .lpg-demo-subtitle {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--lpg-primary-accent);
+            line-height: 1.2;
+          }
+          .lpg-demo-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px;
+            border: 1px solid #D5DDEA;
+            border-radius: 999px;
+            background: #F4F7FB;
+          }
+          .lpg-demo-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 34px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #3D4D6A;
+            font-family: var(--lpg-font-sans);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 0 15px;
+            border-radius: 999px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+          }
+          .lpg-demo-tab::before {
+            content: "";
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            flex: 0 0 auto;
+            background-color: currentColor;
+          }
+          .lpg-demo-tab--ed::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M12 20h9''/%3E%3Cpath d=''M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M12 20h9''/%3E%3Cpath d=''M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-demo-tab--pv::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z''/%3E%3Ccircle cx=''12'' cy=''12'' r=''3''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z''/%3E%3Ccircle cx=''12'' cy=''12'' r=''3''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-demo-tab--sn::before {
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpolyline points=''16 18 22 12 16 6''/%3E%3Cpolyline points=''8 6 2 12 8 18''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpolyline points=''16 18 22 12 16 6''/%3E%3Cpolyline points=''8 6 2 12 8 18''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-demo-tab:hover {
+            color: var(--lpg-primary);
+          }
+          .lpg-demo-tab-active,
+          .lpg-demo-tab-active:hover {
+            background: var(--lpg-primary-tint);
+            border-color: #C5D4EE;
+            color: var(--lpg-primary-deep);
+            font-weight: 600;
+          }
+          .lpg-demo-optbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            margin: 12px 20px 0;
+            padding: 10px 18px;
+            background: #ffffff;
+            border: 1px solid var(--lpg-border);
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            font-size: 12.5px;
+            color: #3D4D6A;
+          }
+          .lpg-demo-crumbs {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12.5px;
+            color: var(--lpg-primary);
+            flex-wrap: wrap;
+          }
+          .lpg-demo-crumb-home {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            background-color: var(--lpg-primary);
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M3 10.5 12 3l9 7.5''/%3E%3Cpath d=''M5 9.5V20h14V9.5''/%3E%3Cpath d=''M9 20v-6h6v6''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M3 10.5 12 3l9 7.5''/%3E%3Cpath d=''M5 9.5V20h14V9.5''/%3E%3Cpath d=''M9 20v-6h6v6''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-demo-crumb-sep {
+            color: #8AA0C0;
+          }
+          .lpg-demo-crumb {
+            font-weight: 500;
+          }
+          .lpg-demo-crumb-pill {
+            background: var(--lpg-primary-badge);
+            color: var(--lpg-primary);
+            padding: 3px 11px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 12px;
+          }
+          .lpg-demo-switches {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+          }
+          .lpg-demo-opt-title {
+            font-weight: 700;
+            font-size: 12px;
+            color: #5A7AA8;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+          }
+          .lpg-demo-chk {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 10px 4px 6px;
+            border-radius: 999px;
+            border: 1px solid #D5DDEA;
+            background: #F4F7FB;
+            color: #3D4D6A;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+          }
+          .lpg-demo-chk:hover {
+            border-color: var(--lpg-primary);
+          }
+          .lpg-demo-chk--on {
+            background: var(--lpg-primary-tint);
+            border-color: #C5D4EE;
+            color: var(--lpg-primary-deep);
+            font-weight: 600;
+          }
+          .lpg-demo-switch {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 28px;
+            height: 16px;
+            border-radius: 999px;
+            background: #CBD5E1;
+            position: relative;
+            margin: 0;
+            cursor: pointer;
+            flex: 0 0 auto;
+            transition: background 0.16s ease;
+          }
+          .lpg-demo-switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+            transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+          }
+          .lpg-demo-switch:checked {
+            background: var(--lpg-primary);
+          }
+          .lpg-demo-switch:checked::after {
+            transform: translateX(12px);
+          }
+          @keyframes lpgToastIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+          .lpg-demo-toast {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            animation: lpgToastIn 0.2s ease-out;
+          }
+          .lpg-demo-toast::before {
+            content: "";
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            flex: 0 0 auto;
+            background-color: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M22 11.08V12a10 10 0 1 1-5.93-9.14''/%3E%3Cpolyline points=''22 4 12 14.01 9 11.01''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Cpath d=''M22 11.08V12a10 10 0 1 1-5.93-9.14''/%3E%3Cpolyline points=''22 4 12 14.01 9 11.01''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-demo-toast--success {
+            background: #F5FAF7;
+            color: #1F4D2E;
+            border: 1px solid #CFE0D6;
+            border-left: 3px solid #006B07;
+          }
+          .lpg-demo-toast--warning {
+            background: #FDF6F6;
+            color: #5C2121;
+            border: 1px solid #F0D0D0;
+            border-left: 3px solid #D10310;
+          }
+          .lpg-demo-main {
+            flex: 1 1 auto;
+            min-height: 0;
+            padding: 14px 20px 20px;
+            display: flex;
+            flex-direction: column;
+          }
+          .lpg-demo-main > lib_pdf_generator-pdf_template_editor,
+          .lpg-demo-main > lib_pdf_generator-pdf_a4_preview {
+            flex: 1 1 auto;
+            min-height: 0;
+          }
+          .lpg-snippet-card {
+            background: #ffffff;
+            border: 1px solid var(--lpg-border);
+            border-radius: 18px;
+            padding: 22px 24px;
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+          }
+          .lpg-snippet-hdr {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+          }
+          .lpg-snippet-title-grp {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+          }
+          .lpg-snippet-hdr h2 {
+            margin: 0;
+            font-family: var(--lpg-font-display);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--lpg-primary);
+          }
+          .lpg-snippet-sub {
+            margin: 0;
+            font-size: 13px;
+            color: #5A7AA8;
+          }
+          .lpg-snippet-kpis {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+          }
+          .lpg-kpi-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--lpg-primary-soft);
+            color: var(--lpg-primary);
+            border: 1px solid var(--lpg-border);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+          }
+          .lpg-kpi-chip::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--lpg-secondary);
+          }
+          .lpg-demo-copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid var(--lpg-primary);
+            background: var(--lpg-primary);
+            color: #ffffff;
+            font-family: var(--lpg-font-sans);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+          }
+          .lpg-demo-copy-btn::before {
+            content: "";
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            background-color: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Crect x=''9'' y=''9'' width=''13'' height=''13'' rx=''2''/%3E%3Cpath d=''M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1''/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' viewBox=''0 0 24 24'' fill=''none'' stroke=''black'' stroke-width=''2'' stroke-linecap=''round'' stroke-linejoin=''round''%3E%3Crect x=''9'' y=''9'' width=''13'' height=''13'' rx=''2''/%3E%3Cpath d=''M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1''/%3E%3C/svg%3E") center / contain no-repeat;
+          }
+          .lpg-demo-copy-btn:hover {
+            background: var(--lpg-primary-deep);
+            border-color: var(--lpg-primary-deep);
+          }
+          .lpg-demo-copy-btn--done,
+          .lpg-demo-copy-btn--done:hover {
+            background: var(--lpg-success);
+            border-color: var(--lpg-success);
+          }
+          .lpg-snippet-pre {
+            background: #0F2347;
+            color: #E6EFFD;
+            padding: 18px 20px;
+            border-radius: 14px;
+            border: 1px solid #1E3A6E;
+            font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.55;
+            overflow: auto;
+            max-height: 66vh;
+            margin: 0;
+          }'

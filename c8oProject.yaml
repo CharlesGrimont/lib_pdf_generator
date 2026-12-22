@@ -1,10 +1,18 @@
 ↑convertigo: 8.4.0.m006
 ↓lib_pdf_generator [core.Project]: 
-  comment: Convertigo NGX builder Project
+  comment: Librairie unifiée Convertigo 8.4 (BE + FE NGX) de génération PDF A4 vectoriel (OpenHTMLtoPDF) et d'édition de modèles à balises
   contextTimeout: 59
-  corsOrigin: =Origin
+  corsOrigin: ${lpg.corsOrigin=http://localhost:45510#http://localhost:18080}
   httpSessionTimeout: 60
+  version: 1.0.0
   ↓void [connectors.SqlConnector]: 🗏 connectors/void.yaml
+  ↓_generate_pdf_core [sequences.GenericSequence]: 🗏 sequences/_generate_pdf_core.yaml
+  ↓generate_pdf [sequences.GenericSequence]: 🗏 sequences/generate_pdf.yaml
+  ↓list_available_fonts [sequences.GenericSequence]: 🗏 sequences/list_available_fonts.yaml
+  ↓render_html [sequences.GenericSequence]: 🗏 sequences/render_html.yaml
+  ↓validate_template [sequences.GenericSequence]: 🗏 sequences/validate_template.yaml
+  ↓lib_ExtendedComponents_ui_ngx_reference [references.ProjectSchemaReference]: 
+    projectName: lib_ExtendedComponents_ui_ngx=https://github.com/convertigo/c8oprj-lib-extended-components-ui-ngx.git:branch=v8.4.0.49:autoPull=true
   ↓project1 [references.ProjectSchemaReference]: 
     projectName: mobilebuilder_tpl_8_4_0_ngx=https://github.com/convertigo/c8oprj-mobilebuilder-tpl/archive/mobilebuilder_tpl_8_4_0_ngx.zip
   ↓Application [core.MobileApplication]: 
