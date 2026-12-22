@@ -77,6 +77,32 @@ Les 3 composants apparaissent automatiquement dans la palette Convertigo Studio 
 ]
 ```
 
+#### Lignes répétées (listes)
+
+Une balise `{liste.champ}` répète la ligne qui la contient pour chaque élément de la liste `liste` de `dataJson` :
+
+```html
+<table>
+  <thead><tr><th>Désignation</th><th>Quantité</th></tr></thead>
+  <tbody><tr><td>{lignes.designation}</td><td>{lignes.quantite}</td></tr></tbody>
+</table>
+```
+
+```json
+{
+  "lignes": [
+    { "designation": "Ordinateur portable", "quantite": 1 },
+    { "designation": "Écran 24 pouces", "quantite": 2 }
+  ]
+}
+```
+
+- **Ce qui est répété** : la ligne de tableau (`<tr>`) ou l'élément de liste (`<li>`) le plus proche, sinon le paragraphe ou le bloc. Les balises simples (`{reference}`) restent utilisables dans la ligne.
+- **Liste vide (`[]`)** : la ligne disparaît. Si la liste est absente des données, la ligne est imprimée une fois, vide, et ses balises figurent dans le `missingKeys` de `render_html`.
+- **Une ligne utilise une seule liste** et chaque élément est un objet JSON ; sinon la génération est refusée avec un message. Une liste dans une liste n'est pas prise en charge.
+- **Catalogue** : déclarez chaque colonne avec sa clé complète, par exemple `lignes.designation`.
+- **Limites** : `dataJson` 262 144 caractères ; lignes répétées, environ 4 millions de caractères par zone (corps, en-tête, pied).
+
 #### `editorOptions`
 ```json
 {

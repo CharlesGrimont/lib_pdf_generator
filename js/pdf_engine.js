@@ -110,6 +110,9 @@ C8O.pdfGenerator = (function () {
 	var PILL_TAG_RE = /<span\b[^>]*class="[^"]*\blpg-tag\b[^"]*"[^>]*>[\s\S]*?\{([a-zA-Z][a-zA-Z0-9_.-]*)\}[\s\S]*?<\/span>/gi;
 	var MAX_TEMPLATE_CHARS = 512 * 1024;
 	var MAX_DATA_CHARS = 256 * 1024;
+	var MAX_REPEATED_CHARS = 4 * 1024 * 1024;
+	var REPEAT_ATTR = "data-lpg-repeat";
+	var REPEAT_BLOCK_RE = /^(p|h[1-6]|div|section|article|blockquote|pre)$/;
 
 	function enforcePayloadLimit(label, val, maxLen) {
 		if (val === null || val === undefined) {
@@ -483,6 +486,18 @@ C8O.pdfGenerator = (function () {
 		}
 	}
 
+	function xhtmlOutputSettings() {
+		var OutputSettings = use("org.jsoup.nodes.Document$OutputSettings");
+		var Syntax = use("org.jsoup.nodes.Document$OutputSettings$Syntax");
+		var EscapeMode = use("org.jsoup.nodes.Entities$EscapeMode");
+		var outSettings = new OutputSettings();
+		outSettings.syntax(Syntax.xml);
+		outSettings.escapeMode(EscapeMode.xhtml);
+		outSettings.charset("UTF-8");
+		outSettings.prettyPrint(false);
+		return outSettings;
+	}
+
 	function sanitizeHtmlFragment(html, convertSvgImages) {
 		var raw = toStr(html, "");
 		if (!raw.trim()) {
@@ -490,9 +505,6 @@ C8O.pdfGenerator = (function () {
 		}
 		var Jsoup = use("org.jsoup.Jsoup");
 		var Safelist = use("org.jsoup.safety.Safelist");
-		var OutputSettings = use("org.jsoup.nodes.Document$OutputSettings");
-		var Syntax = use("org.jsoup.nodes.Document$OutputSettings$Syntax");
-		var EscapeMode = use("org.jsoup.nodes.Entities$EscapeMode");
 
 		var safelist = new Safelist();
 		safelist.addTags(
@@ -519,11 +531,7 @@ C8O.pdfGenerator = (function () {
 		safelist.addAttributes("img", "src", "alt", "title", "width", "height");
 		safelist.addProtocols("img", "src", "data");
 
-		var outSettings = new OutputSettings();
-		outSettings.syntax(Syntax.xml);
-		outSettings.escapeMode(EscapeMode.xhtml);
-		outSettings.charset("UTF-8");
-		outSettings.prettyPrint(false);
+		var outSettings = xhtmlOutputSettings();
 
 		var cleaned = String(Jsoup.clean(raw, "", safelist, outSettings));
 		var doc = Jsoup.parseBodyFragment(cleaned);
@@ -686,32 +694,179 @@ C8O.pdfGenerator = (function () {
 		return cfg;
 	}
 
+	function hasOwn(obj, key) {
+		return Object.prototype.hasOwnProperty.call(obj, key);
+	}
+
+	function typeTag(val) {
+		return Object.prototype.toString.call(val);
+	}
+
+	// "lignes" for {lignes.designation} when dataObj.lignes is an array, else null.
+	// An exact "lignes.designation" key of the data wins, as for any other tag.
+	function listNameOf(key, dataObj) {
+		var dot = key.indexOf(".");
+		if (dot < 1 || !dataObj || hasOwn(dataObj, key)) {
+			return null;
+		}
+		var name = key.substring(0, dot);
+		return hasOwn(dataObj, name) && typeTag(dataObj[name]) === "[object Array]" ? name : null;
+	}
+
+	function listNamesIn(text, dataObj) {
+		var names = [];
+		if (text.indexOf("{") === -1) {
+			return names;
+		}
+		text.replace(TAG_KEY_RE, function (full, key) {
+			var name = listNameOf(key, dataObj);
+			if (name !== null && names.indexOf(name) === -1) {
+				names.push(name);
+			}
+			return full;
+		});
+		return names;
+	}
+
+	// The element printed once per item: the closest table row or list item, else the closest block
+	function findRepeatTarget(el, body) {
+		var block = null;
+		for (var cur = el; cur && cur !== body; cur = cur.parent()) {
+			var name = String(cur.tagName()).toLowerCase();
+			if (name === "tr" || name === "li") {
+				return cur;
+			}
+			if (block === null && REPEAT_BLOCK_RE.test(name)) {
+				block = cur;
+			}
+		}
+		return block !== null ? block : (el === body ? null : el);
+	}
+
+	function assertSameList(first, second) {
+		if (first !== second) {
+			throw new Error("Une ligne répétée ne peut utiliser qu'une seule liste : " + first + " et " + second + " sont mélangées.");
+		}
+	}
+
+	// Cuts the fragment around the elements to repeat: [{ html, list: null }, { html, list: "lignes" }, ...]
+	function splitRepeatedElements(html, dataObj) {
+		if (listNamesIn(html, dataObj).length === 0) {
+			return [{ html: html, list: null }];
+		}
+		var Jsoup = use("org.jsoup.Jsoup");
+		var TextNode = use("org.jsoup.nodes.TextNode");
+		var doc = Jsoup.parseBodyFragment(html);
+		doc.outputSettings(xhtmlOutputSettings());
+		var body = doc.body();
+
+		var elements = body.getAllElements();
+		for (var i = 0; i < elements.size(); i++) {
+			var texts = elements.get(i).textNodes();
+			for (var j = 0; j < texts.size(); j++) {
+				var names = listNamesIn(String(texts.get(j).getWholeText()), dataObj);
+				var target = names.length > 0 ? findRepeatTarget(elements.get(i), body) : null;
+				for (var n = 0; target !== null && n < names.length; n++) {
+					assertSameList(target.hasAttr(REPEAT_ATTR) ? String(target.attr(REPEAT_ATTR)) : names[n], names[n]);
+					target.attr(REPEAT_ATTR, names[n]);
+				}
+			}
+		}
+
+		// The template cannot hold this marker: it is drawn for this call
+		var marker = "lpg-" + String(Packages.java.util.UUID.randomUUID()) + "-lpg";
+		var repeated = [];
+		var marked = body.getElementsByAttribute(REPEAT_ATTR);
+		for (var m = 0; m < marked.size(); m++) {
+			var el = marked.get(m);
+			var list = String(el.attr(REPEAT_ATTR));
+			var outer = null;
+			for (var up = el.parent(); up; up = up.parent()) {
+				if (up.hasAttr(REPEAT_ATTR)) {
+					outer = up;
+				}
+			}
+			if (outer !== null) {
+				// Already printed with the element around it, for the same item
+				assertSameList(String(outer.attr(REPEAT_ATTR)), list);
+			} else {
+				repeated.push({ el: el, list: list });
+			}
+		}
+		marked.removeAttr(REPEAT_ATTR);
+		for (var r = 0; r < repeated.length; r++) {
+			repeated[r].html = String(repeated[r].el.outerHtml());
+			repeated[r].el.replaceWith(new TextNode(marker));
+		}
+
+		var around = String(body.html()).split(marker);
+		var parts = [{ html: around[0], list: null }];
+		for (var k = 0; k < repeated.length; k++) {
+			parts.push({ html: repeated[k].html, list: repeated[k].list });
+			parts.push({ html: around[k + 1], list: null });
+		}
+		return parts;
+	}
+
 	function mergeTagsInFragment(sanitizedHtml, dataObj, mode, allowedMap, missingMap, missingKeys, unknownMap, unknownTags) {
 		if (!sanitizedHtml) {
 			return "";
 		}
+		// list and item: the list being repeated and its current item, null outside a repeated element
+		function mergeTags(html, list, item) {
+			return html.replace(TAG_KEY_RE, function (full, key) {
+				var isUnknown = allowedMap !== null && !allowedMap[key];
+				if (isUnknown && !unknownMap[key]) {
+					unknownMap[key] = true;
+					unknownTags.push(key);
+				}
+				if (mode === "tags") {
+					var cls = isUnknown ? "lpg-tag-unknown" : "lpg-tag-preview";
+					return '<span class="' + cls + '">{' + escapeHtml(key) + "}</span>";
+				}
+				var inItem = list !== null && listNameOf(key, dataObj) === list;
+				var source = inItem ? item : dataObj;
+				var field = inItem ? key.substring(list.length + 1) : key;
+				if (source && hasOwn(source, field) && source[field] !== null && source[field] !== undefined) {
+					var escaped = escapeHtml(String(source[field]));
+					return escaped.replace(/\r?\n/g, "<br />");
+				}
+				if (!missingMap[key]) {
+					missingMap[key] = true;
+					missingKeys.push(key);
+				}
+				return "";
+			});
+		}
+
 		// Unwrap HugeRTE tag pills first so they merge cleanly
 		var prepared = sanitizedHtml.replace(PILL_TAG_RE, "{$1}");
-		return prepared.replace(TAG_KEY_RE, function (full, key) {
-			var isUnknown = allowedMap !== null && !allowedMap[key];
-			if (isUnknown && !unknownMap[key]) {
-				unknownMap[key] = true;
-				unknownTags.push(key);
+		if (mode === "tags") {
+			return mergeTags(prepared, null, null);
+		}
+		var parts = splitRepeatedElements(prepared, dataObj);
+		var merged = [];
+		var repeatedChars = 0;
+		for (var i = 0; i < parts.length; i++) {
+			var list = parts[i].list;
+			if (list === null) {
+				merged.push(mergeTags(parts[i].html, null, null));
+				continue;
 			}
-			if (mode === "tags") {
-				var cls = isUnknown ? "lpg-tag-unknown" : "lpg-tag-preview";
-				return '<span class="' + cls + '">{' + escapeHtml(key) + "}</span>";
+			var items = dataObj[list];
+			for (var j = 0; j < items.length; j++) {
+				if (typeTag(items[j]) !== "[object Object]") {
+					throw new Error("Liste " + list + " invalide : objet JSON attendu pour l'élément " + (j + 1) + ".");
+				}
+				var row = mergeTags(parts[i].html, list, items[j]);
+				repeatedChars += row.length;
+				if (repeatedChars > MAX_REPEATED_CHARS) {
+					throw new Error("Document trop volumineux : les lignes répétées dépassent " + MAX_REPEATED_CHARS + " caractères.");
+				}
+				merged.push(row);
 			}
-			if (dataObj && Object.prototype.hasOwnProperty.call(dataObj, key) && dataObj[key] !== null && dataObj[key] !== undefined) {
-				var escaped = escapeHtml(String(dataObj[key]));
-				return escaped.replace(/\r?\n/g, "<br />");
-			}
-			if (!missingMap[key]) {
-				missingMap[key] = true;
-				missingKeys.push(key);
-			}
-			return "";
-		});
+		}
+		return merged.join("");
 	}
 
 	function buildDefaultHeaderHtml(cfg, dataObj, mode, convertSvgForPdf) {
