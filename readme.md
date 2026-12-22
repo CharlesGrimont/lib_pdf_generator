@@ -104,6 +104,8 @@ Les 3 composants apparaissent automatiquement dans la palette Convertigo Studio 
 | `lib_pdf_generator.generate_pdf` | `templateJson` (ou champs séparés), `dataJson`, `fileName`, `returnBase64` (`true`), `outputPath` (opt.) | `{ status, fileName, sizeBytes, pageCount, pdfBase64, error }` |
 | `lib_pdf_generator._generate_pdf_core` *(Private)* | Identique à `generate_pdf` | Identique — recommandé pour les appels serveur-à-serveur (`SequenceStep`) depuis vos séquences métier authentifiées. |
 
+> **JSON invalide** : si `templateJson`, `pageConfigJson` ou `dataJson` n'est pas un objet JSON valide, `generate_pdf` et `_generate_pdf_core` répondent `status: "error"` avec le nom du paramètre dans `error`, et `render_html` échoue avec le même message. Un paramètre vide ou absent reste accepté.
+
 > **Stockage SQL optionnel** : un script DDL PostgreSQL idempotent de référence est fourni dans [`doc/sql/template_document.sql`](doc/sql/template_document.sql).
 > **Configuration CORS** : pilotée par le symbole Convertigo `${lpg.corsOrigin=http://localhost:45510#http://localhost:18080}` (à surcharger en production avec vos origines explicites).
 

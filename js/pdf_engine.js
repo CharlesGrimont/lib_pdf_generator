@@ -200,6 +200,26 @@ C8O.pdfGenerator = (function () {
 		return fallback;
 	}
 
+	// Unlike parseJsonSafe, refuses a text that is not a JSON object instead of silently ignoring it
+	function parseJsonObject(label, raw, fallback) {
+		if (!isStringLike(raw) || !String(raw).trim()) {
+			return parseJsonSafe(raw, fallback);
+		}
+		var parsed;
+		try {
+			parsed = JSON.parse(String(raw).trim());
+		} catch (e) {
+			throw new Error(label + " invalide : JSON mal formé (" + (e && e.message ? e.message : e) + ").");
+		}
+		if (parsed === null) {
+			return fallback;
+		}
+		if (typeof parsed !== "object" || parsed instanceof Array) {
+			throw new Error(label + " invalide : objet JSON attendu.");
+		}
+		return parsed;
+	}
+
 	function escapeHtml(text) {
 		return toStr(text, "")
 			.replace(/&/g, "&amp;")
@@ -884,7 +904,7 @@ C8O.pdfGenerator = (function () {
 		enforcePayloadLimit("footerHtml", params.footerHtml, 64 * 1024);
 		enforcePayloadLimit("dataJson", params.dataJson, MAX_DATA_CHARS);
 
-		var tpl = parseJsonSafe(params.templateJson, {});
+		var tpl = parseJsonObject("templateJson", params.templateJson, {});
 		var rawBody = params.bodyHtml !== undefined && params.bodyHtml !== null && String(params.bodyHtml) !== ""
 			? String(params.bodyHtml)
 			: toStr(tpl.bodyHtml, "");
@@ -895,11 +915,11 @@ C8O.pdfGenerator = (function () {
 			? String(params.footerHtml)
 			: toStr(tpl.footerHtml, "");
 		var rawPageCfg = params.pageConfigJson !== undefined && params.pageConfigJson !== null && String(params.pageConfigJson) !== ""
-			? parseJsonSafe(params.pageConfigJson, tpl.pageConfig || {})
+			? parseJsonObject("pageConfigJson", params.pageConfigJson, tpl.pageConfig || {})
 			: (tpl.pageConfig || {});
 
 		var cfg = normalizePageConfig(rawPageCfg);
-		var dataObj = parseJsonSafe(params.dataJson, {});
+		var dataObj = parseJsonObject("dataJson", params.dataJson, {});
 		var mode = toStr(params.mode, "data").trim().toLowerCase() === "tags" ? "tags" : "data";
 		var allowedMap = parseAllowedTags(params.allowedTagsJson);
 
