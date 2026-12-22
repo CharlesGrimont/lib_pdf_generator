@@ -6,6 +6,12 @@ scriptContent:
       →: |
         '/*Begin_c8o_CompImport*/
         import { SafeHtml } from ''@angular/platform-browser'';
+        
+        interface TableRows {
+        	heights: number[];
+        	baseHeight: number;
+        	html: (from: number, to: number) => string;
+        }
         /*End_c8o_CompImport*/
         /*Begin_c8o_CompDeclaration*/
         	public activeMode: ''data'' | ''tags'' = ''data'';
@@ -26,6 +32,7 @@ scriptContent:
         	public stageId: string = ''lpg-a4-stage-'' + Math.random().toString(36).slice(2, 9);
         	public generatingPdf: boolean = false;
         	public pdfError: string = '''';
+        	public listError: string = '''';
         	public modalOpen: boolean = false;
         	public modalPdfBase64: string = '''';
         	public modalFileName: string = ''document.pdf'';
@@ -137,6 +144,11 @@ scriptContent:
         
         	public dismissPdfError(): void {
         		this.pdfError = '''';
+        		this.listError = '''';
+        	}
+        
+        	public errorMessage(): string {
+        		return this.pdfError || this.listError;
         	}
         
         	public profileList(): any[] {
@@ -201,15 +213,16 @@ scriptContent:
         		const map: Record<string, string> = {};
         		const order: string[] = [];
         		const catalog = this.catalogList();
+        		const active = this.getActiveData();
+        		// Lists and their columns are not single values to type
         		for (const item of catalog) {
-        			if (item && item.key && !map[item.key]) {
+        			if (item && item.key && !map[item.key] && this.listNameOf(String(item.key), active) === null) {
         				map[item.key] = item.label || item.key;
         				order.push(item.key);
         			}
         		}
-        		const active = this.getActiveData();
         		for (const k of Object.keys(active)) {
-        			if (!map[k]) {
+        			if (!map[k] && !Array.isArray(active[k])) {
         				map[k] = k;
         				order.push(k);
         			}
@@ -380,22 +393,103 @@ scriptContent:
         		return tpl.innerHTML;
         	}
         
+        	// Same rules as js/pdf_engine.js: "lignes" for {lignes.designation} when dataObj.lignes is an array, else null
+        	private listNameOf(key: string, dataObj: Record<string, any>): string | null {
+        		const dot = key.indexOf(''.'');
+        		if (dot < 1 || Object.prototype.hasOwnProperty.call(dataObj, key)) return null;
+        		const name = key.substring(0, dot);
+        		return Object.prototype.hasOwnProperty.call(dataObj, name) && Array.isArray(dataObj[name]) ? name : null;
+        	}
+        
+        	private listNamesIn(text: string, dataObj: Record<string, any>): string[] {
+        		const names = new Set<string>();
+        		for (const m of Array.from(text.matchAll(/\{([a-zA-Z][a-zA-Z0-9_.-]*)\}/g))) {
+        			const name = this.listNameOf(m[1], dataObj);
+        			if (name !== null) names.add(name);
+        		}
+        		return Array.from(names);
+        	}
+        
+        	private assertSameList(first: string, second: string): void {
+        		if (first !== second) {
+        			throw new Error(''Une ligne répétée ne peut utiliser qu\''une seule liste : '' + first + '' et '' + second + '' sont mélangées.'');
+        		}
+        	}
+        
+        	private splitRepeatedElements(html: string, dataObj: Record<string, any>): Array<{ html: string; list: string | null }> {
+        		if (typeof document === ''undefined'' || this.listNamesIn(html, dataObj).length === 0) {
+        			return [{ html, list: null }];
+        		}
+        		const tpl = document.createElement(''template'');
+        		tpl.innerHTML = html;
+        		const targets = new Map<Element, string>();
+        		const walker = document.createTreeWalker(tpl.content, NodeFilter.SHOW_TEXT);
+        		while (walker.nextNode()) {
+        			const parent = walker.currentNode.parentElement;
+        			if (!parent) continue;
+        			for (const list of this.listNamesIn(walker.currentNode.nodeValue || '''', dataObj)) {
+        				const target = parent.closest(''tr, li'') || parent.closest(''p, h1, h2, h3, h4, h5, h6, div, section, article, blockquote, pre'') || parent;
+        				this.assertSameList(targets.get(target) || list, list);
+        				targets.set(target, list);
+        			}
+        		}
+        		const marker = ''lpg-'' + Math.random().toString(36).slice(2) + ''-'' + Date.now().toString(36) + ''-lpg'';
+        		const repeated: Array<{ el: Element; html: string; list: string }> = [];
+        		targets.forEach((list, el) => {
+        			let outer: string | null = null;
+        			for (let up = el.parentElement; up; up = up.parentElement) {
+        				outer = targets.get(up) || outer;
+        			}
+        			if (outer !== null) {
+        				this.assertSameList(outer, list);
+        			} else {
+        				repeated.push({ el, html: el.outerHTML, list });
+        			}
+        		});
+        		repeated.sort((a, b) => a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+        		repeated.forEach(r => r.el.replaceWith(document.createTextNode(marker)));
+        		const around = tpl.innerHTML.split(marker);
+        		const parts: Array<{ html: string; list: string | null }> = [{ html: around[0], list: null }];
+        		repeated.forEach((r, i) => parts.push({ html: r.html, list: r.list }, { html: around[i + 1], list: null }));
+        		return parts;
+        	}
+        
         	private mergeTags(html: string, dataObj: Record<string, any>): string {
         		if (!html) return '''';
         		const catalog = this.catalogList();
         		const allowedSet = catalog.length > 0 ? new Set(catalog.map(c => String(c.key))) : null;
         		const unwrapped = html.replace(/<span\b[^>]*class="[^"]*\blpg-tag\b[^"]*"[^>]*>[\s\S]*?\{([a-zA-Z][a-zA-Z0-9_.-]*)\}[\s\S]*?<\/span>/gi, ''{$1}'');
-        		return unwrapped.replace(/\{([a-zA-Z][a-zA-Z0-9_.-]*)\}/g, (_full, key) => {
+        		const merge = (part: string, list: string | null, item: any): string => part.replace(/\{([a-zA-Z][a-zA-Z0-9_.-]*)\}/g, (_full, key) => {
         			if (this.activeMode === ''tags'') {
         				const isUnknown = allowedSet !== null && !allowedSet.has(key);
         				const cls = isUnknown ? ''lpg-tag-unknown'' : ''lpg-tag-preview'';
         				return ''<span class="'' + cls + ''">{'' + this.escapeHtml(key) + ''}</span>'';
         			}
-        			if (Object.prototype.hasOwnProperty.call(dataObj, key) && dataObj[key] !== null && dataObj[key] !== undefined) {
-        				return this.escapeHtml(String(dataObj[key])).replace(/\r?\n/g, ''<br/>'');
+        			const inItem = list !== null && this.listNameOf(key, dataObj) === list;
+        			const source: any = inItem ? item : dataObj;
+        			const field = inItem ? key.substring(String(list).length + 1) : key;
+        			if (Object.prototype.hasOwnProperty.call(source, field) && source[field] !== null && source[field] !== undefined) {
+        				return this.escapeHtml(String(source[field])).replace(/\r?\n/g, ''<br/>'');
         			}
         			return '''';
         		});
+        		if (this.activeMode === ''tags'') return merge(unwrapped, null, null);
+        		try {
+        			const mergedHtml = this.splitRepeatedElements(unwrapped, dataObj).map(part => {
+        				if (part.list === null) return merge(part.html, null, null);
+        				return dataObj[part.list].map((item: any, i: number) => {
+        					if (!item || typeof item !== ''object'' || Array.isArray(item)) {
+        						throw new Error(''Liste '' + part.list + '' invalide : objet JSON attendu pour l\''élément '' + (i + 1) + ''.'');
+        					}
+        					return merge(part.html, part.list, item);
+        				}).join('''');
+        			}).join('''');
+        			return mergedHtml;
+        		} catch (err: any) {
+        			// The PDF would be refused for the same reason
+        			this.listError = err && err.message ? err.message : String(err);
+        			return merge(unwrapped, null, null);
+        		}
         	}
         
         	private buildDefaultHeader(cfg: any, dataObj: Record<string, any>): string {
@@ -426,6 +520,29 @@ scriptContent:
         		return ''<table class="lpg-hdr-table"><tr>'' + logoCell + ''<td>'' + orgHtml + ''</td>'' + agentCell + ''</tr></table>'';
         	}
         
+        	// The rows of a table that can go on over several pages, null when it stays whole
+        	private tableRows(table: HTMLTableElement, height: number): TableRows | null {
+        		const rows = Array.from(table.rows).filter(row => row.parentElement !== table.tHead);
+        		if (rows.length < 2 || rows.some(row => Array.from(row.cells).some(cell => cell.rowSpan > 1))) return null;
+        		const heights = rows.map(row => row.getBoundingClientRect().height);
+        		// The columns keep their widths from one page to the next
+        		const model = Array.from(table.rows).find(row => row.cells.length > 0 && Array.from(row.cells).every(cell => cell.colSpan === 1));
+        		const cols = model ? Array.from(model.cells).map(cell => ''<col style="width:'' + cell.getBoundingClientRect().width + ''px"/>'').join('''') : '''';
+        		return {
+        			heights,
+        			baseHeight: height - heights.reduce((sum, h) => sum + h, 0),
+        			html: (from: number, to: number) => {
+        				const part = table.cloneNode(false) as HTMLTableElement;
+        				if (cols) part.style.tableLayout = ''fixed'';
+        				part.innerHTML = (from === 0 && table.caption ? table.caption.outerHTML : '''') +
+        					(cols ? ''<colgroup>'' + cols + ''</colgroup>'' : '''') +
+        					(table.tHead ? table.tHead.outerHTML : '''') +
+        					''<tbody>'' + rows.slice(from, to).map(row => row.outerHTML).join('''') + ''</tbody>'';
+        				return part.outerHTML;
+        			}
+        		};
+        	}
+        
         	public repaginate(): void {
         		const sanitizer = this.injector.get(DomSanitizer);
         		const tpl: any = this.templateModel && typeof this.templateModel === ''object'' ? this.templateModel : {};
@@ -437,6 +554,7 @@ scriptContent:
         		const cleanHeader = rawHeader ? this.sanitizePreviewHtml(rawHeader) : '''';
         		const cleanFooter = this.sanitizePreviewHtml(String(tpl.footerHtml || ''''));
         
+        		this.listError = '''';
         		const mergedBody = this.mergeTags(cleanBody, dataObj);
         		const mergedHeader = rawHeader ? this.mergeTags(cleanHeader, dataObj) : this.buildDefaultHeader(cfg, dataObj);
         		const mergedFooter = this.mergeTags(cleanFooter, dataObj);
@@ -469,7 +587,9 @@ scriptContent:
         		sandbox.style.fontSize = cfg.fontSizePt + ''pt'';
         		sandbox.style.lineHeight = String(cfg.lineHeight);
         		sandbox.style.boxSizing = ''border-box'';
-        		document.body.appendChild(sandbox);
+        		// Measured with the styles of the sheet, so that the pages break where they are drawn
+        		sandbox.className = ''lpg-a4-sheet'';
+        		(document.getElementById(this.stageId) || document.body).appendChild(sandbox);
         
         		const pagesHtml: string[] = [];
         		try {
@@ -487,16 +607,18 @@ scriptContent:
         			const availFirst = Math.max(120, innerH - headerH - footerH);
         			const availNext = Math.max(120, innerH - (cfg.repeatHeader ? headerH : 0) - footerH);
         
-        			sandbox.innerHTML = mergedBody || ''<p style="color:#94a3b8;font-style:italic;">Commencez à rédiger votre document...</p>'';
-        			const blocks: Array<{ html: string; height: number; isBreak: boolean; isHeading: boolean; keepTogether: boolean }> = [];
-        			const nodes = Array.from(sandbox.childNodes);
+        			const holder = document.createElement(''div'');
+        			holder.innerHTML = mergedBody || ''<p style="color:#94a3b8;font-style:italic;">Commencez à rédiger votre document...</p>'';
+        			sandbox.replaceChildren(holder);
+        			const blocks: Array<{ html: string; height: number; isBreak: boolean; isHeading: boolean; keepTogether: boolean; rows?: TableRows | null }> = [];
+        			const nodes = Array.from(holder.childNodes);
         			for (const node of nodes) {
         				if (node.nodeType === 3) {
         					const txt = (node.textContent || '''').trim();
         					if (!txt) continue;
         					const wrap = document.createElement(''p'');
         					wrap.textContent = txt;
-        					sandbox.appendChild(wrap);
+        					holder.appendChild(wrap);
         					blocks.push({ html: wrap.outerHTML, height: wrap.offsetHeight + 8, isBreak: false, isHeading: false, keepTogether: false });
         					wrap.remove();
         					continue;
@@ -512,7 +634,7 @@ scriptContent:
         				const mt = parseFloat(cs.marginTop || ''0'') || 0;
         				const mb = parseFloat(cs.marginBottom || ''0'') || 0;
         				const h = Math.max(12, el.offsetHeight + mt + mb);
-        				blocks.push({ html: el.outerHTML, height: h, isBreak, isHeading, keepTogether });
+        				blocks.push({ html: el.outerHTML, height: h, isBreak, isHeading, keepTogether, rows: tag === ''TABLE'' ? this.tableRows(el as HTMLTableElement, h) : null });
         			}
         
         			let current: string[] = [];
@@ -536,6 +658,24 @@ scriptContent:
         				const neededH = blk.isHeading && nextBlk && !nextBlk.isBreak
         					? blk.height + Math.min(nextBlk.height, 90)
         					: blk.height;
+        
+        				if (blk.rows && usedH + neededH > maxH) {
+        					// As in the PDF: the table goes on over the page, whole rows, its header repeated
+        					let from = 0;
+        					let chunkH = blk.rows.baseHeight;
+        					for (let r = 0; r < blk.rows.heights.length; r++) {
+        						if (usedH + chunkH + blk.rows.heights[r] > maxH && (r > from || current.length > 0)) {
+        							if (r > from) current.push(blk.rows.html(from, r));
+        							flushPage();
+        							from = r;
+        							chunkH = blk.rows.baseHeight;
+        						}
+        						chunkH += blk.rows.heights[r];
+        					}
+        					current.push(blk.rows.html(from, blk.rows.heights.length));
+        					usedH += chunkH;
+        					continue;
+        				}
         
         				if (current.length > 0 && usedH + neededH > maxH) {
         					flushPage();
@@ -1144,7 +1284,7 @@ scriptContent:
     directiveSource: 
       - xmlizable: 
         - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
-        - MobileSmartSourceType: script:!!this.pdfError
+        - MobileSmartSourceType: script:!!this.errorMessage()
     ↓ErrorBanner [ngx.components.UIElement-1795540533783]: 
       tagName: div
       ↓ErrBannerClass [ngx.components.UIAttribute-1795540533785]: 
@@ -1165,7 +1305,7 @@ scriptContent:
           textValue: 
             - xmlizable: 
               - ↑classname: com.twinsoft.convertigo.beans.ngx.components.MobileSmartSourceType
-              - MobileSmartSourceType: script:this.pdfError
+              - MobileSmartSourceType: script:this.errorMessage()
       ↓ErrDismissBtn [ngx.components.UIElement-1795544228878]: 
         tagName: button
         ↓ErrClsType [ngx.components.UIAttribute-1795544228880]: 

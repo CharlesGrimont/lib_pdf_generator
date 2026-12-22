@@ -37,6 +37,8 @@ scriptContent:
         		{ key: ''date_effet'', label: ''Date d’effet'', category: ''Contrat'', description: ''Date d’entrée en vigueur'', example: ''1er décembre 2026'' },
         		{ key: ''nb_jours'', label: ''Jours / semaine'', category: ''Contrat'', description: ''Nombre de jours télétravaillés'', example: ''2 jours'' },
         		{ key: ''indemnite'', label: ''Indemnité mensuelle'', category: ''Contrat'', description: ''Montant forfaitaire en euros'', example: ''42,50 €'' },
+        		{ key: ''equipements.designation'', label: ''Équipement — désignation'', category: ''Équipements (liste)'', description: ''La ligne du tableau est répétée pour chaque équipement'', example: ''Ordinateur portable'' },
+        		{ key: ''equipements.quantite'', label: ''Équipement — quantité'', category: ''Équipements (liste)'', description: ''Nombre d’unités remises'', example: ''1'' },
         		{ key: ''lieu'', label: ''Lieu de signature'', category: ''Contrat'', description: ''Ville de signature de l’avenant'', example: ''Montreuil'' }
         	];
         
@@ -54,7 +56,12 @@ scriptContent:
         				date_effet: ''1er décembre 2026'',
         				nb_jours: ''2 jours'',
         				indemnite: ''42,50 €'',
-        				lieu: ''Montreuil''
+        				lieu: ''Montreuil'',
+        				equipements: [
+        					{ designation: ''Ordinateur portable'', quantite: 1 },
+        					{ designation: ''Écran 24 pouces'', quantite: 2 },
+        					{ designation: ''Casque audio'', quantite: 1 }
+        				]
         			}
         		},
         		{
@@ -70,7 +77,10 @@ scriptContent:
         				date_effet: ''15 janvier 2027'',
         				nb_jours: ''3 jours'',
         				indemnite: ''63,75 €'',
-        				lieu: ''Montreuil''
+        				lieu: ''Montreuil'',
+        				equipements: [
+        					{ designation: ''Ordinateur portable'', quantite: 1 }
+        				]
         			}
         		}
         	];
@@ -87,6 +97,8 @@ scriptContent:
         			''<p>Durant les journées télétravaillées, le/la salarié{accord_e} demeure joignable pendant les plages fixes de 9h30 à 11h30 et de 14h00 à 16h00 dans le strict respect du droit à la déconnexion.</p>'' +
         			''<h2>Article 4 — Équipement et sécurité informatique</h2>'' +
         			''<p>L’organisme met à disposition un poste portable sécurisé et un accès VPN conforme à la politique de sécurité des systèmes d’information et au RGPD.</p>'' +
+        			''<table><thead><tr><th>Équipement remis</th><th>Quantité</th></tr></thead><tbody>'' +
+        			''<tr><td>{equipements.designation}</td><td>{equipements.quantite}</td></tr></tbody></table>'' +
         			''<h2>Article 5 — Indemnité forfaitaire</h2>'' +
         			''<p>Une indemnité forfaitaire mensuelle de <strong>{indemnite}</strong> est versée au titre des frais engagés dans le cadre du télétravail.</p>'' +
         			''<h2>Article 6 — Réversibilité & suivi</h2>'' +
