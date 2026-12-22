@@ -1,4 +1,5 @@
 accessibility: Hidden
+authenticatedContextRequired: ${lpg.authRequired=true}
 comment: Génère un PDF A4 vectoriel via OpenHTMLtoPDF 1.1.x + polices embarquées + support SVG + blocage SSRF + comptage PDFBox 3
 ↓IncludePdfEngine [steps.SimpleStep-1795539651094]: 
   comment: Load shared PDF engine helpers
